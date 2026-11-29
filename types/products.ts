@@ -16,7 +16,8 @@ type Variant = {
   available_stock: number;
   min_stems: number;
   max_stems: number;
-  contains: { name: string; qty: number }[];
+  // The API omits this (rather than sending []) for any variant that is not a bouquet.
+  contains?: { name: string; qty: number }[];
 };
 
 export type Product = {
