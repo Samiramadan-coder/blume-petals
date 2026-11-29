@@ -11,12 +11,21 @@ import { getTranslations } from "next-intl/server";
 import SubscribeForm from "./app-footer/subscribe-form";
 import FooterNavLink from "./app-footer/footer-nav-link";
 import { getCategories, getSettings } from "@/lib/common-requestes";
+import { getContactLinks, type ContactLinkKey } from "@/lib/contact-links";
+
+const CONTACT_ICONS: Record<ContactLinkKey, typeof FaInstagram> = {
+  instagram: FaInstagram,
+  whatsapp: FaWhatsapp,
+  email: FaEnvelope,
+  phone: FaPhoneAlt,
+};
 
 export default async function AppFooter() {
   const t = await getTranslations("AppFooter");
 
   const categories = await getCategories();
   const settings = await getSettings();
+  const contactLinks = getContactLinks(settings?.connect);
 
   return (
     <footer className="pt-16 bg-foreground">
@@ -141,7 +150,7 @@ export default async function AppFooter() {
             </nav>
           </div>
 
-          {settings && (
+          {contactLinks.length > 0 && (
             <div className="space-y-4">
               <h2
                 id="footer-connect"
@@ -151,75 +160,29 @@ export default async function AppFooter() {
               </h2>
               <nav aria-labelledby="footer-connect">
                 <ul className="space-y-2.5">
-                  <li>
-                    <FooterNavLink
-                      href={settings.connect.instagram_url ?? "#"}
-                      target="_blank"
-                      icon={
-                        <div className="bg-white/10 min-w-7 h-7 flex items-center justify-center rounded-full">
-                          <FaInstagram
-                            aria-hidden="true"
-                            className="text-primary"
-                          />
-                        </div>
-                      }
-                    >
-                      <span className="truncate">
-                        {settings.connect.instagram ?? "#"}
-                      </span>
-                    </FooterNavLink>
-                  </li>
+                  {contactLinks.map(({ key, href, label }) => {
+                    const Icon = CONTACT_ICONS[key];
+                    const external = key === "instagram" || key === "whatsapp";
 
-                  <li>
-                    <FooterNavLink
-                      href={settings.connect.whatsapp_url ?? "#"}
-                      target="_blank"
-                      icon={
-                        <div className="bg-white/10 min-w-7 h-7 flex items-center justify-center rounded-full">
-                          <FaWhatsapp
-                            aria-hidden="true"
-                            className="text-primary"
-                          />
-                        </div>
-                      }
-                    >
-                      {settings.connect.whatsapp ?? "#"}
-                    </FooterNavLink>
-                  </li>
-
-                  <li>
-                    <FooterNavLink
-                      href={settings.connect.email_url ?? "#"}
-                      icon={
-                        <div className="bg-white/10 min-w-7 h-7 flex items-center justify-center rounded-full">
-                          <FaEnvelope
-                            aria-hidden="true"
-                            className="text-primary"
-                          />
-                        </div>
-                      }
-                    >
-                      <span className="truncate">
-                        {settings.connect.email ?? "#"}
-                      </span>
-                    </FooterNavLink>
-                  </li>
-
-                  <li>
-                    <FooterNavLink
-                      href={settings.connect.phone_url ?? "#"}
-                      icon={
-                        <div className="bg-white/10 min-w-7 h-7 flex items-center justify-center rounded-full">
-                          <FaPhoneAlt
-                            aria-hidden="true"
-                            className="text-primary"
-                          />
-                        </div>
-                      }
-                    >
-                      {settings.connect.phone ?? "#"}
-                    </FooterNavLink>
-                  </li>
+                    return (
+                      <li key={key}>
+                        <FooterNavLink
+                          href={href}
+                          target={external ? "_blank" : undefined}
+                          icon={
+                            <div className="bg-white/10 min-w-7 h-7 flex items-center justify-center rounded-full">
+                              <Icon
+                                aria-hidden="true"
+                                className="text-primary"
+                              />
+                            </div>
+                          }
+                        >
+                          <span className="truncate">{label}</span>
+                        </FooterNavLink>
+                      </li>
+                    );
+                  })}
                 </ul>
               </nav>
             </div>

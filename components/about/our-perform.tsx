@@ -8,28 +8,42 @@ import { AboutPageSections } from "@/types/home-page";
 import { alternateX, reveal, stagger } from "@/lib/motion";
 import { getLocale, getTranslations } from "next-intl/server";
 
+const DEFAULT_CARDS = ["Last", "Customizable", "Delivery"] as const;
+
 export default async function OurPerform({
   section,
 }: {
-  section: AboutPageSections["our_promise"];
+  section?: AboutPageSections["our_promise"] | null;
 }) {
   const t = await getTranslations("AboutOurPromise");
   const locale = await getLocale();
+
+  const cmsItems = (section?.items ?? []).filter(
+    (item) => item?.title || item?.description,
+  );
+  const items =
+    cmsItems.length > 0
+      ? cmsItems
+      : DEFAULT_CARDS.map((key) => ({
+          title: t(`Cards.${key}.Title`),
+          description: t(`Cards.${key}.Description`),
+          icon: null,
+        }));
 
   return (
     <section className="bg-[#f7f3ee]">
       <div className="container max-w-5xl">
         <div className="py-20">
           <AboutSubtitle className="text-center">
-            {section.subtitle ?? t("Eyebrow")}
+            {section?.subtitle ?? t("Eyebrow")}
           </AboutSubtitle>
 
           <AboutTitle className="text-center">
-            {section.title ?? t("Title")}
+            {section?.title ?? t("Title")}
           </AboutTitle>
 
           <ul className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {section.items.map(({ description, icon, title }, index) => {
+            {items.map(({ description, icon, title }, index) => {
               return (
                 <motion.li
                   key={index}

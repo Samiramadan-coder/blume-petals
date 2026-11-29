@@ -34,9 +34,9 @@ export default async function AboutPage() {
   return (
     <MotionProvider>
       <main>
-        <Hero section={aboutSections.hero} />
-        <WhoWeAre section={aboutSections.who_we_are} />
-        <OurPerform section={aboutSections.our_promise} />
+        <Hero section={aboutSections?.hero} />
+        <WhoWeAre section={aboutSections?.who_we_are} />
+        <OurPerform section={aboutSections?.our_promise} />
         <DetailsConsidered />
         <GetStarted />
       </main>
