@@ -11,6 +11,8 @@ type AppleLoginResponse = {
 };
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  // Debug output includes tokens and provider payloads; never enable it in production.
+  debug: false,
   cookies: {
     callbackUrl: {
       name: "__Secure-authjs.callback-url",

@@ -110,7 +110,8 @@
       "LatitudeIsRequired": "Latitude is required",
       "LongitudeIsRequired": "Longitude is required",
       "CityIsRequired": "City is required",
-      "CityMinLength": "City must be at least 2 characters"
+      "CityMinLength": "City must be at least 2 characters",
+      "CreateAccountSuccess": "Account created successfully. Please login."
     },
     "Messages": {
       "CreateAccountSuccess": "Account created successfully. Please login.",
@@ -235,7 +236,9 @@
   "LandingShopTheMoment": {
     "occaasion": "Occasion",
     "shopNow": "Shop Now",
-    "designs": "Designs"
+    "designs": "Designs",
+    "Eyebrow": "Shop the moment",
+    "Title": "Shop by Occasion"
   },
   "LandingFeaturedCollections": {
     "Eyebrow": "Our Selection",
@@ -422,7 +425,8 @@
     "InvalidOTP": "Invalid OTP. Please try again.",
     "PasswordPlaceholder": "Password",
     "CreateOne": "Create one",
-    "OtpSentToPhone": "We Sent an OTP to your phone, please check your messages."
+    "OtpSentToPhone": "We Sent an OTP to your phone, please check your messages.",
+    "SignInError": "Failed to sign in. Please check your credentials and try again."
   },
   "Register": {
     "CreateAccountTitle": "Create Account",
@@ -523,7 +527,10 @@
       "DeleteAddressConfirmation": "Are you sure you want to delete this address? This action cannot be undone.",
       "AddressDeletedSuccess": "Address deleted successfully.",
       "AddressDeletedError": "Failed to delete address. Please try again.",
-      "DeliveryFee": "Delivery Fee:"
+      "DeliveryFee": "Delivery Fee:",
+      "Errors": {
+        "CountriesFetchFailed": "Failed to load countries. Please try again later."
+      }
     },
     "Orders": {
       "Title": "My Orders",
@@ -548,11 +555,13 @@
       "Pending": "Pending",
       "Processing": "Processing",
       "Shipped": "Shipped",
+      "ReadyForPickup": "Ready for Pickup",
       "Delivered": "Delivered",
       "Cancelled": "Cancelled",
       "PaymentCompletedSuccessfully": "Payment completed successfully.",
       "PaymentFailed": "Payment failed. Please try again.",
-      "EmptyState": "You have no orders yet."
+      "EmptyState": "You have no orders yet.",
+      "RatingIsRequired": "Rating is required"
     },
     "Designs": {
       "Title": "My Designs",
@@ -694,7 +703,8 @@
     "RemoveFromCart": "Remove {name} from cart",
     "RemoveFromCartTitle": "Remove item",
     "RemoveFromCartConfirmation": "Are you sure you want to remove this item from your cart?",
-    "PromoCode": "Promo code"
+    "PromoCode": "Promo code",
+    "ShippingMethods": "Shipping Methods"
   },
   "Notifications": {
     "Title": "Notifications",
@@ -731,12 +741,14 @@
       "Email": {
         "Label": "Email",
         "Placeholder": "Enter your email",
-        "Invalid": "Please enter a valid email address"
+        "Invalid": "Please enter a valid email address",
+        "Required": "Email is required"
       },
       "Phone": {
         "Label": "Phone Number",
         "Placeholder": "Enter your phone number",
-        "Invalid": "Please enter a valid phone number"
+        "Invalid": "Please enter a valid phone number",
+        "Required": "Phone number is required"
       },
       "Message": {
         "Label": "Message",
@@ -795,7 +807,8 @@
       "Build": "Add Flowers",
       "Accessories": "Accessories",
       "Preview": "Preview"
-    }
+    },
+    "NoAvailableFlowersToAutoFill": "No available flowers to auto-fill."
   },
   "NotFound": {
     "Eyebrow": "Page not found",

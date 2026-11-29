@@ -117,7 +117,8 @@
       "OTPSentSuccess": "تم إرسال رمز التحقق بنجاح. يرجى التحقق من هاتفك.",
       "SignInSuccess": "تم تسجيل الدخول",
       "ResetLinkSent": "تم إرسال رابط إعادة التعيين إلى بريدك الإلكتروني.",
-      "ResetSuccess": "تم إعادة تعيين كلمة المرور بنجاح. يرجى تسجيل الدخول باستخدام كلمة المرور الجديدة الخاصة بك."
+      "ResetSuccess": "تم إعادة تعيين كلمة المرور بنجاح. يرجى تسجيل الدخول باستخدام كلمة المرور الجديدة الخاصة بك.",
+      "CreateAccountSuccess": "تم إنشاء الحساب بنجاح. يرجى تسجيل الدخول."
     }
   },
   "AppHeader": {
@@ -235,7 +236,9 @@
   "LandingShopTheMoment": {
     "occaasion": "المناسبة",
     "shopNow": "تسوق الآن",
-    "designs": "تصاميم"
+    "designs": "تصاميم",
+    "Eyebrow": "تسوق حسب المناسبة",
+    "Title": "اختر باقتك للمناسبة"
   },
   "LandingFeaturedCollections": {
     "Eyebrow": "تشكيلتنا المختارة",
@@ -415,7 +418,15 @@
     "SignInError": "فشل تسجيل الدخول. يرجى التحقق من بيانات الاعتماد الخاصة بك والمحاولة مرة أخرى.",
     "PasswordPlaceholder": "كلمة المرور",
     "ForgotPassword": "هل نسيت كلمة المرور؟",
-    "CreateOne": "إنشاء حساب"
+    "CreateOne": "إنشاء حساب",
+    "invalidOTP": "رمز التحقق غير صحيح. يرجى المحاولة مرة أخرى.",
+    "otpIsRequired": "رمز التحقق مطلوب",
+    "EmailLabel": "البريد الإلكتروني",
+    "EmailPlaceholder": "البريد الإلكتروني",
+    "PasswordLabel": "كلمة المرور",
+    "PhoneLabel": "رقم الهاتف",
+    "PhonePlaceholder": "50 123 4567",
+    "OtpSentToPhone": "لقد أرسلنا رمز التحقق إلى هاتفك، يرجى التحقق من الرسائل."
   },
   "Register": {
     "CreateAccountTitle": "إنشاء حساب",
@@ -442,7 +453,9 @@
     "SendResetLink": "إرسال رمز التحقق",
     "BackToSignIn": "العودة لتسجيل الدخول",
     "CodeMustBe6Digits": "يجب أن يكون الرمز مكونًا من 6 أرقام",
-    "Verify": "تحقق"
+    "Verify": "تحقق",
+    "VerificationCode": "رمز التحقق",
+    "EnterVerificationCode": "أدخل رمز التحقق المرسل إلى بريدك الإلكتروني."
   },
   "ResetPassword": {
     "Title": "إعادة تعيين كلمة المرور",
@@ -514,7 +527,10 @@
       "DeleteAddressConfirmation": "هل أنت متأكد أنك تريد حذف هذا العنوان؟ لا يمكن التراجع عن هذا الإجراء.",
       "AddressDeletedSuccess": "تم حذف العنوان بنجاح.",
       "AddressDeletedError": "فشل حذف العنوان. يرجى المحاولة مرة أخرى.",
-      "DeliveryFee": "رسوم التوصيل:"
+      "DeliveryFee": "رسوم التوصيل:",
+      "Errors": {
+        "CountriesFetchFailed": "تعذر تحميل الدول. يرجى المحاولة لاحقًا."
+      }
     },
     "Orders": {
       "Title": "طلباتي",
@@ -539,11 +555,13 @@
       "Pending": "قيد الانتظار",
       "Processing": "قيد المعالجة",
       "Shipped": "تم الشحن",
+      "ReadyForPickup": "جاهز للاستلام",
       "Delivered": "تم التسليم",
       "Cancelled": "تم الإلغاء",
       "PaymentCompletedSuccessfully": "تم إتمام الدفع بنجاح.",
       "PaymentFailed": "فشل الدفع. يرجى المحاولة مرة أخرى.",
-      "EmptyState": "ليس لديك أي طلبات بعد."
+      "EmptyState": "ليس لديك أي طلبات بعد.",
+      "RatingRequired": "يرجى اختيار تقييم قبل الإرسال."
     },
     "Designs": {
       "Title": "تصاميمي",
@@ -789,7 +807,8 @@
       "Build": "أضف الزهور",
       "Accessories": "الإكسسوارات",
       "Preview": "معاينة"
-    }
+    },
+    "NoAvailableFlowersToAutoFill": "لا توجد زهور متاحة للملء التلقائي."
   },
   "NotFound": {
     "Eyebrow": "الصفحة غير موجودة",
