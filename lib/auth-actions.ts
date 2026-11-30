@@ -9,6 +9,7 @@ import {
   ResetPasswordForm,
 } from "@/types/auth";
 import { http, ValidationError } from "./http";
+import { setAuthCookie } from "./auth-cookie";
 
 /**
  * Register a new user and return serializable field errors for the client form.
@@ -76,7 +77,7 @@ export async function generateRegisterOtp(
  * login
  */
 type LoginResult =
-  | { success: true; token: string }
+  | { success: true }
   | { success: false; errors?: Partial<Record<keyof LoginForm, string>> };
 
 export async function loginUser(data: LoginForm): Promise<LoginResult> {
@@ -86,7 +87,8 @@ export async function loginUser(data: LoginForm): Promise<LoginResult> {
       data,
     );
 
-    return { success: true, token: response.data.token };
+    await setAuthCookie(response.data.token);
+    return { success: true };
   } catch (err) {
     console.error("Login error:", err);
     if (err instanceof ValidationError) {
@@ -137,7 +139,7 @@ export async function forgotPassword(
  * Reset password
  */
 type ResetPasswordResult =
-  | { success: true; token: string }
+  | { success: true }
   | {
       success: false;
       errors?: Partial<Record<keyof ResetPasswordForm, string>>;
@@ -152,7 +154,8 @@ export async function resetPassword(
       formData,
     );
 
-    return { success: true, token: data.data.token };
+    await setAuthCookie(data.data.token);
+    return { success: true };
   } catch (err) {
     console.error("Error resetting password:", err);
     if (err instanceof ValidationError) {
@@ -165,6 +168,71 @@ export async function resetPassword(
       return { success: false, errors };
     }
 
+    return { success: false };
+  }
+}
+
+/**
+ * Verify an OTP code (phone login or email registration) and sign the user in.
+ * The endpoint is checked against an allowlist because it comes from the client.
+ */
+const OTP_VERIFY_ENDPOINTS = [
+  "/api/v1/auth/otp/verify",
+  "/api/v1/auth/register/verify",
+] as const;
+
+export type OtpVerifyEndpoint = (typeof OTP_VERIFY_ENDPOINTS)[number];
+
+type VerifyOtpResult =
+  | { success: true }
+  | { success: false; errors?: Record<string, string> };
+
+export async function verifyOtp(
+  endPoint: OtpVerifyEndpoint,
+  data: Record<string, string>,
+): Promise<VerifyOtpResult> {
+  if (!OTP_VERIFY_ENDPOINTS.includes(endPoint)) {
+    return { success: false };
+  }
+
+  try {
+    const { data: response } = await http.post<LoginResponse>(endPoint, data);
+    await setAuthCookie(response.data.token);
+    return { success: true };
+  } catch (err) {
+    if (err instanceof ValidationError) {
+      const errors = Object.fromEntries(
+        Object.entries(err.errors).map(([field, messages]) => [
+          field,
+          messages[0] ?? "Invalid value",
+        ]),
+      );
+      return { success: false, errors };
+    }
+
+    console.error("OTP verify error:", err);
+    return { success: false };
+  }
+}
+
+/**
+ * Sign in with a Google ID token.
+ */
+export async function loginWithGoogle(
+  idToken: string,
+): Promise<{ success: boolean }> {
+  try {
+    const { data } = await http.post<LoginResponse>(
+      "/api/v1/auth/social/google",
+      { id_token: idToken },
+    );
+
+    if (!data.data?.token) return { success: false };
+
+    await setAuthCookie(data.data.token);
+    return { success: true };
+  } catch (err) {
+    console.error("Google login error:", err);
     return { success: false };
   }
 }

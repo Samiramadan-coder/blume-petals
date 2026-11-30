@@ -1,11 +1,9 @@
 "use client";
 
 import { toast } from "sonner";
-import { http } from "@/lib/http";
-import { saveToken } from "@/lib/actions";
+import { loginWithGoogle } from "@/lib/auth-actions";
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { LoginResponse } from "@/types/auth";
 import { useLocale, useTranslations } from "next-intl";
 
 declare global {
@@ -54,19 +52,13 @@ export default function GoogleLoginButton() {
             return;
           }
 
-          try {
-            const { data } = await http.post<LoginResponse>(
-              "/api/v1/auth/social/google",
-              {
-                id_token: idToken,
-              },
-            );
+          const result = await loginWithGoogle(idToken).catch(() => ({
+            success: false,
+          }));
 
-            if (data.data.token) {
-              await saveToken(data.data.token);
-              routerRef.current.push("/");
-            }
-          } catch {
+          if (result.success) {
+            routerRef.current.push("/");
+          } else {
             toast.error(tRef.current("GoogleLoginFailed"));
           }
         },

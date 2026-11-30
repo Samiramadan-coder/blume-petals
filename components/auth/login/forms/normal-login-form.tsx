@@ -1,6 +1,5 @@
 import { toast } from "sonner";
 import { useState } from "react";
-import { saveToken } from "@/lib/actions";
 import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { loginUser } from "@/lib/auth-actions";
@@ -36,7 +35,6 @@ export default function NormalLoginForm() {
     const result = await loginUser(data);
 
     if (result.success) {
-      await saveToken(result.token);
       toast.success(tFields("Messages.SignInSuccess"));
       router.push("/");
       return;
