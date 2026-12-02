@@ -673,6 +673,7 @@
     "OrderCancellationFailed": "فشل في إلغاء الطلب. يرجى المحاولة مرة أخرى.",
     "VatRate": "نسبة ضريبة القيمة المضافة",
     "VatTotal": "إجمالي ضريبة القيمة المضافة",
+    "CouponNoLongerValid": "القسيمة \"{code}\" غير صالحة ولم يتم تطبيقها.",
     "CouponCodeRequired": "رمز القسيمة مطلوب",
     "Discount": "الخصم",
     "OutOfStock": "غير متوفر",

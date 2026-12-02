@@ -79,12 +79,8 @@ export default function ValidateCoupon({ summary }: { summary: Summary }) {
     toast.error(tCommon("ErrorHappened"));
   };
 
-  const checkoutQuery = appliedCode
-    ? {
-        coupon_code: appliedCode,
-        discount: currentSummary.discount,
-      }
-    : undefined;
+  // Only the code goes in the URL; checkout re-prices it with the API.
+  const checkoutQuery = appliedCode ? { coupon_code: appliedCode } : undefined;
 
   return (
     <>

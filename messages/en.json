@@ -672,6 +672,7 @@
     "OrderCancellationFailed": "Failed to cancel the order. Please try again.",
     "VatRate": "VAT Rate",
     "VatTotal": "VAT Total",
+    "CouponNoLongerValid": "The coupon \"{code}\" isn't valid and was not applied.",
     "CouponCodeRequired": "Coupon code is required",
     "Discount": "Discount",
     "OutOfStock": "Out of Stock",

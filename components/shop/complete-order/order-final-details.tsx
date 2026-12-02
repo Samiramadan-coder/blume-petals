@@ -19,6 +19,7 @@ export default function OrderFinalDetails({
   deliveryMethod,
   showButton,
   couponCode,
+  rejectedCouponCode,
   addressId,
   pickupLocationId,
   note,
@@ -31,6 +32,7 @@ export default function OrderFinalDetails({
   deliveryMethod: "delivery" | "pickup";
   showButton: boolean;
   couponCode: string | null;
+  rejectedCouponCode: string | null;
   addressId: string | null;
   pickupLocationId: string | null;
   note: string;
@@ -169,6 +171,12 @@ export default function OrderFinalDetails({
                 - {t("AED")} {discount}
               </span>
             </div>
+          ) : null}
+
+          {rejectedCouponCode ? (
+            <p role="status" className="text-sm text-destructive">
+              {t("CouponNoLongerValid", { code: rejectedCouponCode })}
+            </p>
           ) : null}
 
           {deliveryMethod === "delivery" ? (

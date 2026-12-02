@@ -16,11 +16,12 @@ import PickupLocationsPreview from "./complete-order/pickup-location-preview";
 const formatMoney = (value: number) => value.toFixed(2);
 
 export default function CompleteOrder({
-  couponCode,
-  discount: couponDiscount,
+  coupon: validatedCoupon,
+  rejectedCouponCode: rejectedCode,
 }: {
-  couponCode: string | null;
-  discount: number;
+  // Priced by the API for this cart; never taken from the URL.
+  coupon: { code: string; discount: number } | null;
+  rejectedCouponCode: string | null;
 }) {
   const cart = useCart();
   const { addresses, pickupLocations, countries } = cart;
@@ -29,9 +30,13 @@ export default function CompleteOrder({
   // The cart is emptied as soon as the order is created, while this page is
   // still showing (waiting for the payment redirect). Keep what was ordered
   // so the summary doesn't collapse to zero in that window.
-  const [{ items, summary }] = useState({
+  // The coupon is frozen with it: once the cart is empty the page re-renders
+  // and the code would no longer validate.
+  const [{ items, summary, coupon, rejectedCouponCode }] = useState({
     items: cart.items,
     summary: cart.summary,
+    coupon: validatedCoupon,
+    rejectedCouponCode: rejectedCode,
   });
   const [notes, setNotes] = useState("");
   const [deliveryMethod, setDeliveryMethod] = useState<"delivery" | "pickup">(
@@ -66,8 +71,8 @@ export default function CompleteOrder({
   }, [addresses, deliveryMethod, selectedAddress]);
 
   const total = summary ? +summary.total : 0;
-  // The discount arrives through the URL, so keep it within the cart total.
-  const discount = Math.min(Math.max(couponDiscount, 0), total);
+  // The API already caps the discount; clamp anyway so the total can't go negative.
+  const discount = coupon ? Math.min(Math.max(coupon.discount, 0), total) : 0;
 
   // Final total calculation
   // The final total is calculated by subtracting the discount from the total and adding the delivery fee.
@@ -204,7 +209,8 @@ export default function CompleteOrder({
           finalTotal={formatMoney(finalTotal)}
           deliveryMethod={deliveryMethod}
           showButton={showButton}
-          couponCode={couponCode}
+          couponCode={coupon?.code ?? null}
+          rejectedCouponCode={rejectedCouponCode}
           addressId={selectedAddress ?? null}
           pickupLocationId={selectedPickupLocation}
           note={notes}
