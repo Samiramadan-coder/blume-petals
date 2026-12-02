@@ -797,7 +797,9 @@
       "FlowerUnavailable": "One of your selected flowers is no longer available. Go back and update your selection.",
       "InvalidImage": "One of the selected images could not be loaded. Please try again.",
       "TooManyFlowers": "A preview supports up to 9 different flower types. Remove a flower type and try again.",
-      "Failed": "We couldn't generate your bouquet. Please try again."
+      "Failed": "We couldn't generate your bouquet. Please try again.",
+      "LoginRequired": "Please sign in to generate a bouquet preview.",
+      "DailyLimit": "You've reached today's limit for bouquet previews. Please try again tomorrow."
     },
     "AIGenerate": "AI generated preview. The final arrangement may vary slightly.",
     "SaveDesign": "Save Design",

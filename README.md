@@ -47,12 +47,14 @@ Every variable is listed with a comment in [`.env.example`](.env.example). In sh
 | `NEXT_PUBLIC_SITE_URL` | No | Canonical/SEO origin; defaults to `https://blumepetals.com`. |
 | `AUTH_APPLE_ID`, `AUTH_APPLE_SECRET` | For Apple sign-in | The secret is a signed JWT that expires after at most 6 months; regenerate it before then. |
 | `NEXT_PUBLIC_FIREBASE_*` (7) | For push | The app runs without them; notifications don't. |
+| `GEMINI_API_KEY` | For `/builder` previews | Server-only (read at runtime by `app/api/builder/generate/route.ts`). Never prefix it with `NEXT_PUBLIC_`. |
+| `BUILDER_DAILY_GENERATION_LIMIT` | No | Bouquet previews per user per UTC day; defaults to 10. |
 
 `NEXT_PUBLIC_*` variables are inlined at **build time**. Set them before `npm run build`, and rebuild after changing one.
 
 The Firebase config is also hardcoded in `public/firebase-messaging-sw.js` (the service worker can't read env vars). If you change Firebase projects, update both places.
 
-> **Gemini:** `lib/generateBouquet.ts` still reads `NEXT_PUBLIC_GEMINI_API_KEY`, which exposes the key to the browser. It is left out of `.env.example` on purpose; see the Gemini ticket. Until that is resolved, `/builder` image generation fails with `missing_api_key` when the variable is unset.
+> **Gemini:** the browser never calls Gemini. `/builder` posts template and flower ids to `/api/builder/generate`, which requires a signed-in user, looks the images up in the catalog, applies the daily limit (429 when exceeded) and calls Gemini with `GEMINI_API_KEY`. The limit is kept in the Node process's memory: it resets on restart, and each app process counts separately. A shared, persistent quota (and the mobile app) needs a Laravel endpoint.
 
 ## Scripts
 
