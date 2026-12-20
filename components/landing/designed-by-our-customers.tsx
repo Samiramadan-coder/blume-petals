@@ -2,7 +2,7 @@ import ApiImage from "@/components/reusable/api-image";
 import { Suspense } from "react";
 import * as motion from "motion/react-client";
 
-import { cn } from "@/lib/utils";
+import { cn, publicName } from "@/lib/utils";
 import { optional } from "@/lib/optional";
 import { getPublic } from "@/lib/public-api";
 import { alternateX, reveal, stagger } from "@/lib/motion";
@@ -26,16 +26,6 @@ const rotations = [
   "rotate-2",
   "-rotate-2",
 ];
-
-/**
- * The page is public, so it only shows a first name. `made_by` can hold the
- * customer's email or phone number instead of a name.
- */
-function publicName(madeBy: string | null) {
-  const name = madeBy?.trim() ?? "";
-
-  return /[@\d]/.test(name) ? "" : name.split(/\s+/)[0];
-}
 
 async function CustomerDesigns() {
   const t = await getTranslations("LandingDesignedByOurCustomers");

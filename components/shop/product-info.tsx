@@ -18,9 +18,13 @@ export default async function ProductInfo({
 
   return (
     <div className="md:col-span-2">
-      <Tabs defaultValue="description" className="gap-0">
+      <Tabs
+        // A link to a page of reviews opens on the reviews.
+        defaultValue={reviewCurrentPage ? "reviews" : "description"}
+        className="gap-0"
+      >
         <TabsList variant="line" className="h-16! space-x-6">
-          {tabs(t, product.reviews.length).map((tab) => (
+          {tabs(t, product.rating_count).map((tab) => (
             <TabsTrigger
               key={tab.value}
               value={tab.value}

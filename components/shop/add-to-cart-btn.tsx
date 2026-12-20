@@ -39,6 +39,9 @@ export default function AddToCartBtn({
       return;
     }
 
+    // A second click while the first is pending would add the product twice.
+    if (loading) return;
+
     setLoading(true);
     const result = await addToCartAction(variant_id, quantity, message);
 
@@ -61,7 +64,8 @@ export default function AddToCartBtn({
   return (
     <Button
       variant="ghost"
-      aria-label={`Add ${item.name} to cart`}
+      aria-label={t("AddToCartAria", { name: item.name })}
+      aria-busy={loading}
       onClick={addToCart}
       className={`w-full text-base h-12 cursor-pointer text-white p-5 bg-secondary hover:bg-secondary hover:text-white font-semibold ${className}`}
     >

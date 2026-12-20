@@ -1,14 +1,40 @@
 import { Suspense } from "react";
-import { http } from "@/lib/http";
+import { optional } from "@/lib/optional";
+import { publicName } from "@/lib/utils";
+import { getPublic } from "@/lib/public-api";
 import { Pagination } from "@/types/shared";
 import { Rating } from "@/components/ui/rating";
 import { ProductDetails } from "@/types/products";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Progress } from "@/components/ui/progress";
 import { Card, CardContent } from "@/components/ui/card";
 import NoDataFounded from "@/components/reusable/no-data-founded";
 import ProductReviewsSkeleton from "../skeleton/product-reviews-skeleton";
 import PaginationTemplate from "@/components/reusable/pagination-template";
+
+type ReviewsResponse = {
+  data: {
+    items: ProductDetails["reviews"];
+    pagination: Pagination;
+    rating_breakdown: {
+      [key: string]: number;
+    };
+  };
+};
+
+async function fetchReviews(
+  slug: string,
+  page: number,
+): Promise<ReviewsResponse> {
+  const { data } = await getPublic<ReviewsResponse>(
+    `/api/v1/products/${slug}/reviews`,
+    { params: { per_page: 5, page } },
+  );
+  const { current_page, last_page } = data.data.pagination;
+
+  // An old link can point past the end: show the last page, not "no reviews".
+  return current_page > last_page ? fetchReviews(slug, last_page) : data;
+}
 
 async function ReviewsData({
   slug,
@@ -17,25 +43,16 @@ async function ReviewsData({
   slug: string;
   reviewCurrentPage?: string;
 }) {
+  const locale = await getLocale();
   const t = await getTranslations("Shop");
+  const tCommon = await getTranslations("Common");
+  const tCustomers = await getTranslations("LandingDesignedByOurCustomers");
+  const data = await optional(
+    fetchReviews(slug, Number(reviewCurrentPage ?? 1)),
+  );
 
-  const { data, ok } = await http.get<{
-    data: {
-      items: ProductDetails["reviews"];
-      pagination: Pagination;
-      rating_breakdown: {
-        [key: string]: number;
-      };
-    };
-  }>(`/api/v1/products/${slug}/reviews`, {
-    params: {
-      per_page: 5,
-      page: reviewCurrentPage || "1",
-    },
-  });
-
-  if (!ok) {
-    throw new Error("Failed to fetch product reviews");
+  if (!data) {
+    return <NoDataFounded label={tCommon("CantLoadData")} />;
   }
 
   return (
@@ -71,8 +88,8 @@ async function ReviewsData({
             </div>
 
             <div className="lg:col-span-2 space-y-5 flex-1">
-              {data.data.items.map((review, index) => (
-                <Card className="border border-border p-0" key={index}>
+              {data.data.items.map((review) => (
+                <Card className="border border-border p-0" key={review.id}>
                   <CardContent className="p-4">
                     <Rating rating={review.rating} size={20} />
                     <p className="text-foreground mb-4 mt-3 ps-2 leading-relaxed text-sm">
@@ -80,10 +97,14 @@ async function ReviewsData({
                     </p>
                     <div className="flex items-center justify-between">
                       <p className="font-semibold text-foreground">
-                        {review.user}
+                        {publicName(review.user) ||
+                          tCustomers("AnonymousCustomer")}
                       </p>
                       <p className="text-xs text-foreground/50 italic">
-                        {new Date(review.created_at).toLocaleDateString()}
+                        {new Date(review.created_at).toLocaleDateString(
+                          locale === "ar" ? "ar-AE" : "en-US",
+                          { timeZone: "Asia/Dubai" },
+                        )}
                       </p>
                     </div>
                   </CardContent>

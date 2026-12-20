@@ -1,7 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
+import ApiImage from "@/components/reusable/api-image";
 import { Button } from "@/components/ui/button";
 import { ProductDetails } from "@/types/products";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -9,9 +10,12 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 export default function ProductImages({
   productImages,
+  productName,
 }: {
   productImages: ProductDetails["images"];
+  productName: string;
 }) {
+  const t = useTranslations("Shop");
   const initialImageIndex = productImages.findIndex(
     (image) => image.is_primary,
   );
@@ -45,37 +49,46 @@ export default function ProductImages({
             <div
               className="relative rounded-xl overflow-hidden cursor-pointer"
               key={image.id}
-              onClick={() => setActiveImageIndex(index)}
             >
-              <Image
+              <ApiImage
                 src={image.url}
-                alt={image.alt || "Product image"}
+                alt=""
                 width={500}
                 height={500}
+                sizes="(min-width: 768px) 12vw, 25vw"
                 className="aspect-square w-full object-cover"
               />
 
-              {productImages.length > 4 && index === 3 && (
+              {productImages.length > 4 && index === 3 ? (
                 <button
                   type="button"
-                  aria-label="Open image carousel"
+                  aria-label={t("ImageGallery")}
                   className="absolute inset-0 grid cursor-pointer place-content-center bg-black/40 text-2xl text-white"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    openCarousel(4);
-                  }}
+                  onClick={() => openCarousel(4)}
                 >
                   + {productImages.length - 4}
                 </button>
+              ) : (
+                <button
+                  type="button"
+                  aria-label={t("ViewImage", { number: index + 1 })}
+                  aria-pressed={activeImageIndex === index}
+                  className="absolute inset-0 cursor-pointer rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+                  onClick={() => setActiveImageIndex(index)}
+                />
               )}
             </div>
           ))}
         </div>
         <div className="col-span-3 relative group overflow-hidden">
           {productImages[activeImageIndex] && (
-            <Image
+            <ApiImage
+              key={productImages[activeImageIndex].id}
+              loading="eager"
+              fetchPriority="high"
+              sizes="(min-width: 768px) 36vw, 75vw"
               src={productImages[activeImageIndex].url}
-              alt={productImages[activeImageIndex].alt || "Product image"}
+              alt={productImages[activeImageIndex].alt || productName}
               width={500}
               height={500}
               className="aspect-square w-full object-cover rounded-xl"
@@ -88,14 +101,16 @@ export default function ProductImages({
         <DialogContent
           className="max-w-5xl border-0 bg-transparent p-0 shadow-none"
           showCloseButton={false}
+          aria-describedby={undefined}
         >
-          <DialogTitle className="sr-only">Product images carousel</DialogTitle>
+          <DialogTitle className="sr-only">{t("ImageGallery")}</DialogTitle>
 
           <div className="relative overflow-hidden rounded-xl bg-black p-4 sm:p-6">
             {productImages[activeImageIndex] && (
-              <Image
+              <ApiImage
+                key={productImages[activeImageIndex].id}
                 src={productImages[activeImageIndex].url}
-                alt={productImages[activeImageIndex].alt || "Product image"}
+                alt={productImages[activeImageIndex].alt || productName}
                 width={1200}
                 height={1200}
                 className="mx-auto max-h-[75vh] w-auto rounded-lg object-contain"
@@ -107,23 +122,21 @@ export default function ProductImages({
                 <Button
                   type="button"
                   size="icon-sm"
-                  aria-label="Previous image"
+                  aria-label={t("PreviousImage")}
                   className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full"
                   onClick={showPreviousImage}
                 >
                   <ChevronLeft />
-                  <span className="sr-only">Previous image</span>
                 </Button>
 
                 <Button
                   type="button"
                   size="icon-sm"
-                  aria-label="Next image"
+                  aria-label={t("NextImage")}
                   className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full"
                   onClick={showNextImage}
                 >
                   <ChevronRight />
-                  <span className="sr-only">Next image</span>
                 </Button>
               </>
             )}
@@ -133,7 +146,7 @@ export default function ProductImages({
                 <button
                   type="button"
                   key={image.id}
-                  aria-label={`View image ${index + 1}`}
+                  aria-label={t("ViewImage", { number: index + 1 })}
                   className={`overflow-hidden rounded-lg border-2 ${
                     activeImageIndex === index
                       ? "border-white"
@@ -141,9 +154,9 @@ export default function ProductImages({
                   }`}
                   onClick={() => setActiveImageIndex(index)}
                 >
-                  <Image
+                  <ApiImage
                     src={image.url}
-                    alt={image.alt || "Product image"}
+                    alt={image.alt || productName}
                     width={96}
                     height={96}
                     className="size-20 object-cover sm:size-24"
