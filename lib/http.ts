@@ -145,10 +145,13 @@ function createHttp(baseURL: string) {
       const token = cookieStore.get("token")?.value;
       headers.set("Authorization", token ? `Bearer ${token}` : "");
 
-      const language = cookieStore.get("NEXT_LOCALE")?.value;
-      if (language) {
-        headers.set("Accept-Language", language);
-      }
+      // next-intl only sets the cookie when the page's language differs from the
+      // browser's, so a first visit often has none: use the page's language.
+      const { getLocale } = await import("next-intl/server");
+      headers.set(
+        "Accept-Language",
+        cookieStore.get("NEXT_LOCALE")?.value ?? (await getLocale()),
+      );
     }
 
     let requestBody: BodyInit | undefined;

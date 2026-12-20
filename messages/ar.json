@@ -599,7 +599,9 @@
   "Shop": {
     "Title": "تسوق مجموعتنا",
     "Description": "اكتشف زهورنا الاصطناعية الفاخرة لكل مناسبة",
-    "Products": "المنتجات",
+    "ProductsCount": "{count, plural, zero {لا توجد منتجات} one {منتج واحد} two {منتجان} few {{count} منتجات} many {{count} منتجا} other {{count} منتج}}",
+    "ViewProduct": "عرض تفاصيل {name}",
+    "AddToWishlistAria": "أضف {name} إلى المفضلة",
     "AED": "درهم",
     "AddToCart": "أضف إلى السلة",
     "New": "جديد",
@@ -613,7 +615,6 @@
     "XLarge": "كبير جدًا",
     "Min": "الحد الأدنى",
     "Max": "الحد الأقصى",
-    "Filters": "تصفية",
     "FilterProducts": "تصفية المنتجات",
     "SortBy": "ترتيب حسب",
     "MinPrice": "الحد الأدنى للسعر",

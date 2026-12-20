@@ -599,7 +599,9 @@
   "Shop": {
     "Title": "Shop Our Collection",
     "Description": "Discover our premium artificial flowers for every occasion",
-    "Products": "Products",
+    "ProductsCount": "{count, plural, one {{count} Product} other {{count} Products}}",
+    "ViewProduct": "View {name} details",
+    "AddToWishlistAria": "Add {name} to wishlist",
     "AED": "AED",
     "AddToCart": "Add to Cart",
     "New": "New",
@@ -613,7 +615,6 @@
     "XLarge": "X-Large",
     "Min": "Min",
     "Max": "Max",
-    "Filters": "Featured",
     "FilterProducts": "Filter products",
     "SortBy": "Sort by",
     "MinPrice": "Minimum price",

@@ -61,7 +61,7 @@ export default function AddToFavoriteBtn({
   if (version === "default") {
     return (
       <Button
-        aria-label={`Add ${product.name} to wishlist`}
+        aria-label={t("AddToWishlistAria", { name: product.name })}
         aria-pressed={isFav}
         aria-busy={loading}
         onClick={addToWishlist}
@@ -85,7 +85,7 @@ export default function AddToFavoriteBtn({
     return (
       <Button
         variant="outline"
-        aria-label={`Add ${product.name} to wishlist`}
+        aria-label={t("AddToWishlistAria", { name: product.name })}
         aria-pressed={isFav}
         aria-busy={loading}
         onClick={addToWishlist}

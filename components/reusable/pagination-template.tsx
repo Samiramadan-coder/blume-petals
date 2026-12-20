@@ -9,7 +9,9 @@ import {
   PaginationEllipsis,
   PaginationPrevious,
 } from "../ui/pagination";
+import type { MouseEvent } from "react";
 import { useQueryState } from "nuqs";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 function getVisiblePages(currentPage: number, totalPages: number) {
@@ -48,10 +50,13 @@ export default function PaginationTemplate({
   currentPage,
   totalPages,
   pageLabel = "page",
+  scrollTargetId,
 }: {
   currentPage: number;
   totalPages: number;
   pageLabel?: string;
+  /** Element to bring back into view when the page changes. */
+  scrollTargetId?: string;
 }) {
   const [, setPage] = useQueryState(pageLabel, {
     history: "push",
@@ -60,6 +65,29 @@ export default function PaginationTemplate({
   });
 
   const t = useTranslations("Common");
+  const searchParams = useSearchParams();
+
+  // A real address, so a page can be opened in a new tab and crawled.
+  function pageHref(page: number) {
+    const params = new URLSearchParams(searchParams);
+    params.set(pageLabel, String(page));
+
+    return `?${params}`;
+  }
+
+  function goToPage(event: MouseEvent, page: number) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    event.preventDefault();
+
+    if (page < 1 || page > totalPages) return;
+
+    void setPage(String(page));
+
+    if (scrollTargetId) {
+      document.getElementById(scrollTargetId)?.scrollIntoView();
+    }
+  }
 
   const visiblePages =
     currentPage && totalPages ? getVisiblePages(currentPage, totalPages) : [];
@@ -69,18 +97,12 @@ export default function PaginationTemplate({
       <PaginationContent>
         <PaginationItem>
           <PaginationPrevious
-            href="#"
+            href={pageHref(Math.max(currentPage - 1, 1))}
             text={t("Previous")}
             aria-label={t("Previous")}
             aria-disabled={currentPage <= 1 || undefined}
             tabIndex={currentPage <= 1 ? -1 : undefined}
-            onClick={(event) => {
-              event.preventDefault();
-
-              if (currentPage > 1) {
-                void setPage((currentPage - 1).toString());
-              }
-            }}
+            onClick={(event) => goToPage(event, currentPage - 1)}
             className={
               currentPage <= 1
                 ? "pointer-events-none opacity-50"
@@ -93,13 +115,10 @@ export default function PaginationTemplate({
           typeof item === "number" ? (
             <PaginationItem key={item}>
               <PaginationLink
-                href="#"
+                href={pageHref(item)}
                 isActive={item === currentPage}
                 aria-label={`${item}`}
-                onClick={(event) => {
-                  event.preventDefault();
-                  void setPage(item.toString());
-                }}
+                onClick={(event) => goToPage(event, item)}
                 className="cursor-pointer"
               >
                 {item}
@@ -114,18 +133,12 @@ export default function PaginationTemplate({
 
         <PaginationItem>
           <PaginationNext
-            href="#"
+            href={pageHref(Math.min(currentPage + 1, totalPages))}
             text={t("Next")}
             aria-label={t("Next")}
             aria-disabled={currentPage >= totalPages || undefined}
             tabIndex={currentPage >= totalPages ? -1 : undefined}
-            onClick={(event) => {
-              event.preventDefault();
-
-              if (currentPage < totalPages) {
-                void setPage((currentPage + 1).toString());
-              }
-            }}
+            onClick={(event) => goToPage(event, currentPage + 1)}
             className={
               currentPage >= totalPages
                 ? "pointer-events-none opacity-50"

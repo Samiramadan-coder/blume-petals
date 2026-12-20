@@ -85,7 +85,7 @@ export default function Filters({
 
   const selectedOccasions = query.occasion;
 
-  const isOnStock = query.in_stock === "1";
+  const isOnStock = query.in_stock === "1" || query.in_stock === "true";
 
   return (
     <Card

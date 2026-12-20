@@ -8,6 +8,11 @@ import {
 } from "@/components/ui/sheet";
 
 import { Suspense } from "react";
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { buildPageMetadata } from "@/lib/seo";
+import { optional } from "@/lib/optional";
+import { getCategories } from "@/lib/common-requestes";
 import { ListFilter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Filters from "@/components/shop/filters";
@@ -22,14 +27,6 @@ import ProductSortSelect from "@/components/shop/product-sort-select";
 import { buildQueryString, cn, normalizeArrayParam } from "@/lib/utils";
 import PaginationTemplate from "@/components/reusable/pagination-template";
 import ListOfProductsSkeleton from "@/components/shop/skeleton/list-of-product-skeleton";
-
-export async function generateMetadata() {
-  const t = await getTranslations("Shop");
-
-  return {
-    title: t("Title"),
-  };
-}
 
 type SearchParams = {
   price_min?: string | string[];
@@ -51,7 +48,10 @@ const SORTS: FiltersOptions["sorts"] = [
   "rating",
 ];
 
-const BOOLEANS = ["1", "0", "true", "false"];
+// Deeper pages than any real catalog reaches are not worth a cache entry.
+const MAX_CACHED_PAGE = 50;
+
+const PRODUCTS_SECTION_ID = "shop-products";
 
 // Entrance animation shared by every block of the page. It is CSS only, so the
 // content is already visible in the server HTML and it never waits on hydration.
@@ -84,19 +84,63 @@ function toOneOf(value: string | string[] | undefined, allowed: string[]) {
   return raw && allowed.includes(raw) ? raw : undefined;
 }
 
+// The API only accepts 1 and 0, and "0" means no filter.
+function toFlag(value?: string | string[]) {
+  return toOneOf(value, ["1", "true"]) ? 1 : undefined;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}): Promise<Metadata> {
+  const [locale, t, tHome, params] = await Promise.all([
+    getLocale(),
+    getTranslations("Shop"),
+    getTranslations("Metadata.Home"),
+    searchParams,
+  ]);
+
+  // Each category is a page of its own for search engines; every other filter,
+  // sort or page number is a variant of the same list.
+  const slug = firstParam(params.category);
+  const categories = slug ? await optional(getCategories()) : null;
+  const category = categories?.find((item) => item.slug === slug);
+
+  return buildPageMetadata({
+    locale,
+    pathname: category ? `/shop?category=${category.slug}` : "/shop",
+    title: category?.name ?? t("Title"),
+    description: t("Description"),
+    image: {
+      url: "/images/home/hero/bouquet-of-rose.webp",
+      width: 1024,
+      height: 1024,
+      alt: tHome("ImageAlt"),
+    },
+  });
+}
+
 /**
  * The search params come straight from the URL, so anything the API would
  * reject with a 422 (unknown sort, non-numeric price, max below min, ...) is
  * dropped here instead of crashing the page.
  */
-function buildRequestParams(searchParams: SearchParams) {
-  const sizes = normalizeArrayParam(searchParams.size);
+function buildRequestParams(
+  searchParams: SearchParams,
+  knownSizes: string[] | undefined,
+) {
+  // Size names are translated, so after a language switch the URL holds names
+  // that no checkbox shows as ticked or could clear.
+  const sizes = normalizeArrayParam(searchParams.size)?.filter(
+    (size) => !knownSizes || knownSizes.includes(size),
+  );
   const occasions = normalizeArrayParam(searchParams.occasion);
   const priceMin = toPrice(searchParams.price_min);
   const priceMax = toPrice(searchParams.price_max);
   const page = toPage(searchParams.page);
-  const inStock = toOneOf(searchParams.in_stock, BOOLEANS);
-  const isOnSale = toOneOf(searchParams.is_on_sale, BOOLEANS);
+  const inStock = toFlag(searchParams.in_stock);
+  const isOnSale = toFlag(searchParams.is_on_sale);
   const sort = toOneOf(searchParams.sort, SORTS);
   const category = firstParam(searchParams.category);
 
@@ -117,18 +161,45 @@ function buildRequestParams(searchParams: SearchParams) {
   };
 }
 
-async function fetchProducts(searchParams: SearchParams) {
-  try {
-    const { data } = await http.get<{
-      data: {
-        items: Product[];
-        pagination: Pagination;
-      };
-    }>(
-      `/api/v1/products?${buildQueryString(buildRequestParams(searchParams))}`,
-    );
+type RequestParams = ReturnType<typeof buildRequestParams>;
 
-    return data.data;
+type ProductsResponse = {
+  data: {
+    items: Product[];
+    pagination: Pagination;
+  };
+};
+
+async function requestProducts(params: RequestParams) {
+  const path = `/api/v1/products?${buildQueryString(params)}`;
+  const isLoggedIn = Boolean((await cookies()).get("token")?.value);
+
+  // Signed-in visitors need their own `is_fav`. For everyone else the list is
+  // the same, so it is cached, except for free-form values that rarely repeat.
+  const isCacheable =
+    !isLoggedIn &&
+    params.price_min === undefined &&
+    params.price_max === undefined &&
+    (params.page ?? 1) <= MAX_CACHED_PAGE;
+
+  const { data } = isCacheable
+    ? await getPublic<ProductsResponse>(path)
+    : await http.get<ProductsResponse>(path);
+
+  return data.data;
+}
+
+async function fetchProducts(params: RequestParams) {
+  try {
+    const products = await requestProducts(params);
+    const { current_page, last_page } = products.pagination;
+
+    // An old link can point past the end: show the last page, not "no products".
+    if (current_page > last_page) {
+      return await requestProducts({ ...params, page: last_page });
+    }
+
+    return products;
   } catch (error) {
     // A filter value the API does not know (e.g. a category that no longer
     // exists) matches nothing: show the empty state, not the error page.
@@ -140,13 +211,9 @@ async function fetchProducts(searchParams: SearchParams) {
   }
 }
 
-async function ListOfProducts({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
+async function ListOfProducts({ params }: { params: RequestParams }) {
   const t = await getTranslations("Shop");
-  const products = await fetchProducts(searchParams);
+  const products = await fetchProducts(params);
   const items = products?.items ?? [];
 
   return (
@@ -158,7 +225,7 @@ async function ListOfProducts({
         )}
       >
         <p role="status" className="text-sm font-semibold text-foreground/70">
-          {products?.pagination.total ?? 0} {t("Products")}
+          {t("ProductsCount", { count: products?.pagination.total ?? 0 })}
         </p>
 
         <ProductSortSelect />
@@ -191,6 +258,7 @@ async function ListOfProducts({
             <PaginationTemplate
               currentPage={products.pagination.current_page}
               totalPages={products.pagination.last_page}
+              scrollTargetId={PRODUCTS_SECTION_ID}
             />
           </div>
         </>
@@ -211,13 +279,12 @@ export default async function ShopPage({
 
   // The options rarely change, so they are not re-fetched on every filter,
   // sort or page change (each of those re-renders this page).
-  const { data, ok } = await getPublic<{
-    data: FiltersOptions;
-  }>("/api/v1/filters/options");
-
-  if (!ok) {
-    throw new Error("Failed to fetch filter options");
-  }
+  // Without them the products are still worth showing.
+  const options = await optional(
+    getPublic<{ data: FiltersOptions }>("/api/v1/filters/options"),
+  );
+  const filters = options?.data.data;
+  const requestParams = buildRequestParams(params, filters?.sizes);
 
   return (
     <main>
@@ -242,42 +309,47 @@ export default async function ShopPage({
 
       <div className="container max-w-7xl">
         <div className="py-25">
-          <div className="grid grid-cols-1 items-start md:grid-cols-3 lg:grid-cols-4">
+          <div
+            id={PRODUCTS_SECTION_ID}
+            className="grid scroll-mt-28 grid-cols-1 items-start md:grid-cols-3 lg:grid-cols-4"
+          >
             <div className="sticky top-28 hidden md:block">
-              <Filters filters={data.data} />
+              {filters && <Filters filters={filters} />}
             </div>
 
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="block cursor-pointer bg-transparent hover:bg-transparent md:hidden"
-                  aria-label={t("FilterProducts")}
-                >
-                  <ListFilter />
-                </Button>
-              </SheetTrigger>
+            {filters && (
+              <Sheet>
+                <SheetTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className="block cursor-pointer bg-transparent hover:bg-transparent md:hidden"
+                    aria-label={t("FilterProducts")}
+                  >
+                    <ListFilter />
+                  </Button>
+                </SheetTrigger>
 
-              <SheetContent showCloseButton className="overflow-y-auto">
-                <SheetHeader className="mt-6">
-                  <SheetTitle className="sr-only">
-                    {t("FilterProducts")}
-                  </SheetTitle>
+                <SheetContent showCloseButton className="overflow-y-auto">
+                  <SheetHeader className="mt-6">
+                    <SheetTitle className="sr-only">
+                      {t("FilterProducts")}
+                    </SheetTitle>
 
-                  <SheetDescription className="sr-only">
-                    {t("Description")}
-                  </SheetDescription>
+                    <SheetDescription className="sr-only">
+                      {t("Description")}
+                    </SheetDescription>
 
-                  <Filters filters={data.data} className="me-0" />
-                </SheetHeader>
-              </SheetContent>
-            </Sheet>
+                    <Filters filters={filters} className="me-0" />
+                  </SheetHeader>
+                </SheetContent>
+              </Sheet>
+            )}
 
             <Suspense
               key={JSON.stringify(params)}
               fallback={<ListOfProductsSkeleton />}
             >
-              <ListOfProducts searchParams={params} />
+              <ListOfProducts params={requestParams} />
             </Suspense>
           </div>
         </div>

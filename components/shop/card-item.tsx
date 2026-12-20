@@ -32,7 +32,9 @@ export default async function CardItem({
   const t = await getTranslations("Shop");
   const isLoggedIn = Boolean(cookieStore.get("token")?.value);
   const isOutOfStock = item.variants.every((variant) => !variant.in_stock);
-  const saleVariant = item.variants.find((variant) => variant.compare_at_price);
+  const saleVariant = item.variants.find(
+    (variant) => discountPercent(variant.price, variant.compare_at_price) > 0,
+  );
   const percentageOff = saleVariant
     ? discountPercent(saleVariant.price, saleVariant.compare_at_price)
     : 0;
@@ -41,7 +43,11 @@ export default async function CardItem({
   const cheapestVariant =
     item.variants.find((variant) => +variant.price === +item.price_from) ??
     item.variants[0];
-  const compareAtPrice = cheapestVariant?.compare_at_price;
+  const compareAtPrice =
+    cheapestVariant &&
+    +cheapestVariant.price < Number(cheapestVariant.compare_at_price)
+      ? cheapestVariant.compare_at_price
+      : null;
 
   return (
     <Card
@@ -53,7 +59,7 @@ export default async function CardItem({
       <Link
         href={`/shop/${item.slug}`}
         prefetch={false}
-        aria-label={`View ${item.name} details`}
+        aria-label={t("ViewProduct", { name: item.name })}
         className="absolute inset-0 z-10 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
       />
 
