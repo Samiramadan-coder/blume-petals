@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ApiImage from "@/components/reusable/api-image";
 import { cn } from "@/lib/utils";
 import MainButton from "../ui/main-button";
 import LandingTitle from "./landing-title";
@@ -43,7 +43,7 @@ export default async function HowItWorks({
                 <Card className="group border-transparent bg-transparent py-0 shadow-none">
                   <CardContent className="p-0">
                     <div className="relative overflow-hidden rounded-[24px]">
-                      <Image
+                      <ApiImage
                         src={step.image ?? ""}
                         alt=""
                         width={500}

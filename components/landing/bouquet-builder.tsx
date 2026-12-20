@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ApiImage from "@/components/reusable/api-image";
 import { cn } from "@/lib/utils";
 import MainButton from "../ui/main-button";
 import LandingTitle from "./landing-title";
@@ -21,7 +21,7 @@ export default async function BouquetBuilder({
       <div className="container max-w-7xl overflow-hidden">
         <div className="grid grid-cols-1 items-center gap-14 py-20 md:grid-cols-2">
           <motion.div {...reveal({ x: -10 })} className="relative">
-            <Image
+            <ApiImage
               src="/images/home/bouquet-builder/bouquet-builder.webp"
               alt={t("ImageAlt")}
               width={500}
@@ -82,7 +82,7 @@ export default async function BouquetBuilder({
                 >
                   <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-border text-base">
                     {feature.icon && (
-                      <Image src={feature.icon} alt="" width={16} height={16} />
+                      <ApiImage src={feature.icon} alt="" width={16} height={16} />
                     )}
                   </div>
 

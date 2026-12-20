@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ApiImage from "@/components/reusable/api-image";
 import { cn } from "@/lib/utils";
 import { Badge } from "../ui/badge";
 import { Rating } from "../ui/rating";
@@ -70,7 +70,7 @@ export default async function CardItem({
             isOutOfStock && "opacity-50",
           )}
         >
-          <Image
+          <ApiImage
             src={item.image_url}
             alt={item.name}
             fill

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ApiImage from "@/components/reusable/api-image";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { Link } from "@/i18n/navigation";
@@ -18,7 +18,7 @@ export default async function Hero({
 
   return (
     <section className="relative isolate min-h-svh overflow-hidden">
-      <Image
+      <ApiImage
         src={section.image ?? "/images/home/hero/bouquet-of-rose.webp"}
         alt=""
         fill

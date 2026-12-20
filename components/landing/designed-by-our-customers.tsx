@@ -1,9 +1,9 @@
-import Image from "next/image";
+import ApiImage from "@/components/reusable/api-image";
 import { Suspense } from "react";
 import * as motion from "motion/react-client";
 
 import { cn } from "@/lib/utils";
-import { http } from "@/lib/http";
+import { getPublic } from "@/lib/public-api";
 import { alternateX, reveal, stagger } from "@/lib/motion";
 
 import MainButton from "../ui/main-button";
@@ -27,7 +27,7 @@ const rotations = [
 ];
 
 async function CustomerDesigns({ cardCaption }: { cardCaption: string }) {
-  const { data, ok } = await http.get<{
+  const { data, ok } = await getPublic<{
     data: {
       items: CustomerDesign[];
     };
@@ -62,7 +62,7 @@ async function CustomerDesigns({ cardCaption }: { cardCaption: string }) {
             >
               <CardContent className="p-0">
                 <div className="relative h-53.75 w-full overflow-hidden">
-                  <Image
+                  <ApiImage
                     src={review.image_url || review.bouquet.image_url}
                     alt={review.bouquet.name}
                     fill

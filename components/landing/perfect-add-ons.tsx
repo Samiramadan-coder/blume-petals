@@ -1,4 +1,4 @@
-import { http } from "@/lib/http";
+import { getPublic } from "@/lib/public-api";
 import { Suspense } from "react";
 import LandingTitle from "./landing-title";
 import AddOnCard from "../shop/add-on-card";
@@ -14,7 +14,7 @@ async function PerfectAddOnsContent() {
   const [t, addOnsResponse, appSettingsResponse] = await Promise.all([
     getTranslations("LandingPerfectAddOns"),
 
-    http.get<{
+    getPublic<{
       data: {
         items: Product[];
       };

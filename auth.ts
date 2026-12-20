@@ -1,5 +1,7 @@
 import NextAuth from "next-auth";
 import Apple from "next-auth/providers/apple";
+import { headers } from "next/headers";
+import { clientIpHeaders } from "@/lib/client-ip";
 
 type AppleLoginResponse = {
   success: boolean;
@@ -67,6 +69,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
+            ...clientIpHeaders(await headers()),
           },
           body: JSON.stringify({
             id_token: account.id_token,

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { http } from "@/lib/http";
+import { getPublic } from "@/lib/public-api";
 import CardItem from "../shop/card-item";
 import LandingTitle from "./landing-title";
 import * as motion from "motion/react-client";
@@ -11,11 +11,9 @@ import { HomePageSections } from "@/types/home-page";
 import { alternateX, reveal, stagger } from "@/lib/motion";
 
 async function FeaturedProducts() {
-  const { data, ok } = await http.get<{
+  const { data, ok } = await getPublic<{
     data: { items: Product[] };
-  }>("/api/v1/products?sort=rating&made_to_order=0", {
-    next: { revalidate: 180 },
-  });
+  }>("/api/v1/products?sort=rating&made_to_order=0", { revalidate: 180 });
 
   if (!ok) {
     throw new Error("Failed to fetch featured collections");

@@ -1,15 +1,13 @@
 import { cache } from "react";
-import { http } from "@/lib/http";
+import { getPublic } from "@/lib/public-api";
 import { AppSettings, Category, Occasion } from "@/types/landing";
 import { AboutPageSections, HomePageSections } from "@/types/home-page";
 
 // Fetch categories and app settings from the API with caching.
 export const getCategories = cache(async () => {
-  const { data, ok } = await http.get<{
+  const { data, ok } = await getPublic<{
     data: { items: Category[] };
-  }>("/api/v1/categories", {
-    next: { revalidate: 0 },
-  });
+  }>("/api/v1/categories");
 
   if (!ok) {
     throw new Error("Failed to fetch categories");
@@ -20,11 +18,9 @@ export const getCategories = cache(async () => {
 
 // Fetch app settings from the API with caching.
 export const getSettings = cache(async () => {
-  const { data, ok } = await http.get<{
+  const { data, ok } = await getPublic<{
     data: AppSettings;
-  }>("/api/v1/settings", {
-    next: { revalidate: 300 },
-  });
+  }>("/api/v1/settings", { revalidate: 300 });
 
   if (!ok) {
     throw new Error("Failed to fetch settings");
@@ -35,11 +31,9 @@ export const getSettings = cache(async () => {
 
 // Fetch occasions from the API with caching.
 export const getOccasions = cache(async () => {
-  const { data, ok } = await http.get<{
+  const { data, ok } = await getPublic<{
     data: { items: Occasion[] };
-  }>("/api/v1/occasions", {
-    next: { revalidate: 0 },
-  });
+  }>("/api/v1/occasions");
 
   if (!ok) {
     throw new Error("Failed to fetch occasions");
@@ -50,11 +44,9 @@ export const getOccasions = cache(async () => {
 
 // Fetch Home Sections from the API with caching.
 export const getHomeSections = cache(async () => {
-  const { data, ok } = await http.get<{
+  const { data, ok } = await getPublic<{
     data: { sections: HomePageSections };
-  }>("/api/v1/pages/home", {
-    next: { revalidate: 300 },
-  });
+  }>("/api/v1/pages/home", { revalidate: 300 });
 
   if (!ok) {
     throw new Error("Failed to fetch home sections");
@@ -65,11 +57,9 @@ export const getHomeSections = cache(async () => {
 
 // Fetch About Sections from the API with caching.
 export const getAboutSections = cache(async () => {
-  const { data, ok } = await http.get<{
+  const { data, ok } = await getPublic<{
     data: { sections: AboutPageSections };
-  }>("/api/v1/pages/about", {
-    next: { revalidate: 300 },
-  });
+  }>("/api/v1/pages/about", { revalidate: 300 });
 
   if (!ok) {
     throw new Error("Failed to fetch about sections");

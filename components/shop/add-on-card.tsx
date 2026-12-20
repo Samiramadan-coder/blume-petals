@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ApiImage from "@/components/reusable/api-image";
 import { Product } from "@/types/products";
 import { Card, CardContent } from "../ui/card";
 import { getTranslations } from "next-intl/server";
@@ -14,7 +14,7 @@ export default async function AddOnCard({ item }: { item: Product }) {
     <Card className="h-full group overflow-hidden border border-border rounded-2xl bg-white p-0 shadow-[0_10px_30px_rgba(61,46,0,0.04)] hover:shadow-[0_10px_30px_rgba(61,46,0,0.08)]">
       <CardContent className="p-0">
         <div className="overflow-hidden relative aspect-5/5">
-          <Image
+          <ApiImage
             src={item.image_url}
             alt={item.name}
             fill

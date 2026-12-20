@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ApiImage from "@/components/reusable/api-image";
 import { Suspense } from "react";
 import { Card } from "../ui/card";
 import { cn } from "@/lib/utils";
@@ -42,7 +42,7 @@ async function Occasions() {
             )}
           >
             <Card className="group relative h-full min-h-55 overflow-hidden rounded-[28px] border-0 p-0">
-              <Image
+              <ApiImage
                 src={item.banner_url}
                 alt={item.name}
                 fill

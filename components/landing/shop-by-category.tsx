@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ApiImage from "@/components/reusable/api-image";
 import { Suspense } from "react";
 import { Link } from "@/i18n/navigation";
 import LandingTitle from "./landing-title";
@@ -32,7 +32,7 @@ async function Categories() {
           >
             <Card className="group relative overflow-hidden rounded-2xl border-0 bg-background p-0 shadow-[0_10px_30px_rgba(61,46,0,0.08)]">
               <CardContent className="relative min-h-81 p-0">
-                <Image
+                <ApiImage
                   src={item.banner_url}
                   alt=""
                   fill

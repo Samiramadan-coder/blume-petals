@@ -86,4 +86,5 @@ Production gotchas:
 
 - **Host rate limiting.** Bursts of requests get a host-level 403 whose error page (`/403.shtml`) is handed to the app. `proxy.ts` handles `/NNN.shtml` specially. Keep `prefetch={false}` on `<Link>`s rendered in lists and grids, or prefetching triggers the limit.
 - **Proxy and Host header.** Behind Passenger, `request.url` may be `localhost`. That's why `APP_URL` and `AUTH_URL`/`AUTH_TRUST_HOST` are needed.
+- **API rate limit.** The API limits requests per IP, and all of the site's requests reach it from this server. Uncached requests send the visitor's IP in `X-Forwarded-For` (`lib/client-ip.ts`); it only counts once the API trusts this server as a proxy. Public content goes through `getPublic` (`lib/public-api.ts`), which caches it for all visitors and must not carry the visitor's token or IP.
 - **Images.** `next.config.ts` only allows remote images from `api.blumepetals.com`. Add new hosts there.

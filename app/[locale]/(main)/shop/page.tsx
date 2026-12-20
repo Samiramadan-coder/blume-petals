@@ -12,6 +12,7 @@ import { ListFilter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Filters from "@/components/shop/filters";
 import { http, ValidationError } from "@/lib/http";
+import { getPublic } from "@/lib/public-api";
 import type { Pagination } from "@/types/shared";
 import CardItem from "@/components/shop/card-item";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -210,9 +211,9 @@ export default async function ShopPage({
 
   // The options rarely change, so they are not re-fetched on every filter,
   // sort or page change (each of those re-renders this page).
-  const { data, ok } = await http.get<{
+  const { data, ok } = await getPublic<{
     data: FiltersOptions;
-  }>("/api/v1/filters/options", { next: { revalidate: 60 } });
+  }>("/api/v1/filters/options");
 
   if (!ok) {
     throw new Error("Failed to fetch filter options");

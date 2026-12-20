@@ -1,4 +1,6 @@
 import { NextRequest } from "next/server";
+import { clientIpHeaders } from "@/lib/client-ip";
+import { PUBLIC_REVALIDATE_SECONDS } from "@/lib/public-api";
 
 /**
  * Same-origin proxy for browser API calls made through `lib/http.ts`.
@@ -7,6 +9,11 @@ import { NextRequest } from "next/server";
  */
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
+
+// Public GET endpoints whose response is the same for every visitor and locale.
+// They are cached here and requested without any visitor headers, which would
+// otherwise become part of the cache key.
+const CACHED_PUBLIC_PATHS = new Set(["/api/v1/stats"]);
 
 // Request headers that are safe and meaningful to pass on to the API.
 const FORWARDED_REQUEST_HEADERS = [
@@ -26,10 +33,7 @@ const SKIPPED_RESPONSE_HEADERS = [
   "set-cookie",
 ];
 
-async function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
-  const url = new URL(pathname + search, API_URL);
-
+function buildHeaders(request: NextRequest) {
   const headers = new Headers();
   FORWARDED_REQUEST_HEADERS.forEach((key) => {
     const value = request.headers.get(key);
@@ -46,10 +50,19 @@ async function proxy(request: NextRequest) {
     headers.set("Accept-Language", language);
   }
 
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  if (forwardedFor) {
-    headers.set("X-Forwarded-For", forwardedFor);
-  }
+  Object.entries(clientIpHeaders(request.headers)).forEach(([key, value]) =>
+    headers.set(key, value),
+  );
+
+  return headers;
+}
+
+async function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const url = new URL(pathname + search, API_URL);
+
+  const isCachedPublic =
+    request.method === "GET" && !search && CACHED_PUBLIC_PATHS.has(pathname);
 
   let body: ArrayBuffer | undefined;
   if (request.method !== "GET" && request.method !== "HEAD") {
@@ -61,9 +74,13 @@ async function proxy(request: NextRequest) {
   try {
     response = await fetch(url, {
       method: request.method,
-      headers,
+      headers: isCachedPublic
+        ? { Accept: "application/json" }
+        : buildHeaders(request),
       body,
-      cache: "no-store",
+      ...(isCachedPublic
+        ? { next: { revalidate: PUBLIC_REVALIDATE_SECONDS } }
+        : { cache: "no-store" as const }),
     });
   } catch (error) {
     console.error(`API proxy failed: ${request.method} ${pathname}`, error);

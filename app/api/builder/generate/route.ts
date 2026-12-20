@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import type { Flower, Product } from "@/types/products";
+import { clientIpHeaders } from "@/lib/client-ip";
 import { generateBouquet, prepareBouquet } from "@/lib/generateBouquet";
 import {
   BouquetGenerationError,
@@ -53,8 +54,15 @@ function errorResponse(code: BouquetGenerationErrorCode, init?: ResponseInit) {
   );
 }
 
-async function apiGet<T>(path: string, token?: string): Promise<T | null> {
-  const headers: Record<string, string> = { Accept: "application/json" };
+async function apiGet<T>(
+  request: NextRequest,
+  path: string,
+  token?: string,
+): Promise<T | null> {
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    ...clientIpHeaders(request.headers),
+  };
   if (token) headers.Authorization = `Bearer ${token}`;
 
   try {
@@ -110,6 +118,7 @@ export async function POST(request: NextRequest) {
   if (!token) return errorResponse("unauthorized");
 
   const me = await apiGet<{ data?: { user?: { id?: number } } }>(
+    request,
     "/api/v1/auth/me",
     token,
   );
@@ -125,8 +134,14 @@ export async function POST(request: NextRequest) {
   if (!body) return errorResponse("invalid_request");
 
   const [templates, flowers] = await Promise.all([
-    apiGet<{ data: { items: Product[] } }>("/api/v1/products?made_to_order=1"),
-    apiGet<{ data: { items: Flower[] } }>("/api/v1/builder/flowers"),
+    apiGet<{ data: { items: Product[] } }>(
+      request,
+      "/api/v1/products?made_to_order=1",
+    ),
+    apiGet<{ data: { items: Flower[] } }>(
+      request,
+      "/api/v1/builder/flowers",
+    ),
   ]);
 
   if (!templates || !flowers) return errorResponse("request_failed");
