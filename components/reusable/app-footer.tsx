@@ -5,7 +5,7 @@ import {
   FaPhoneAlt,
 } from "react-icons/fa";
 import AppLogo from "./app-logo";
-import { unstable_rethrow } from "next/navigation";
+import { optional } from "@/lib/optional";
 import { Separator } from "../ui/separator";
 import { LocaleSwitcher } from "./locale-switcher";
 import { getTranslations } from "next-intl/server";
@@ -21,23 +21,11 @@ const CONTACT_ICONS: Record<ContactLinkKey, typeof FaInstagram> = {
   phone: FaPhoneAlt,
 };
 
-// The footer is on every page, so a failed request only hides the column that
-// needs it. Throwing here would replace the whole page, header included.
-async function optional<T>(request: Promise<T>): Promise<T | null> {
-  try {
-    return await request;
-  } catch (error) {
-    // Next.js signals (redirect, dynamic rendering, ...) are not failures.
-    unstable_rethrow(error);
-    console.error("Failed to load footer data", error);
-
-    return null;
-  }
-}
-
 export default async function AppFooter() {
   const t = await getTranslations("AppFooter");
 
+  // The footer is on every page, so a failed request only hides the column that
+  // needs it. Throwing here would replace the whole page, header included.
   const [categories, settings] = await Promise.all([
     optional(getCategories()),
     optional(getSettings()),

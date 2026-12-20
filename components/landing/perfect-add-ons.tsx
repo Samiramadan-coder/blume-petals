@@ -1,3 +1,4 @@
+import { optional } from "@/lib/optional";
 import { getPublic } from "@/lib/public-api";
 import { Suspense } from "react";
 import LandingTitle from "./landing-title";
@@ -7,33 +8,28 @@ import type { Product } from "@/types/products";
 import LandingSubtitle from "./landing-subtitle";
 import { getTranslations } from "next-intl/server";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getSettings } from "@/lib/common-requestes";
 import { alternateX, reveal, stagger } from "@/lib/motion";
 
 async function PerfectAddOnsContent() {
-  const [t, addOnsResponse, appSettingsResponse] = await Promise.all([
+  const [t, response] = await Promise.all([
     getTranslations("LandingPerfectAddOns"),
 
-    getPublic<{
-      data: {
-        items: Product[];
-      };
-    }>("/api/v1/products?category_type=addon", {
-      params: {
-        per_page: 6,
-      },
-    }),
-
-    getSettings(),
+    optional(
+      getPublic<{
+        data: {
+          items: Product[];
+        };
+      }>("/api/v1/products?category_type=addon", {
+        params: {
+          per_page: 6,
+        },
+      }),
+    ),
   ]);
 
-  const { data: addOns, ok: ok1 } = addOnsResponse;
+  const addOns = response?.data.data.items ?? [];
 
-  if (!ok1) {
-    throw new Error("Failed to fetch add-ons");
-  }
-
-  if (!appSettingsResponse.showAddition) {
+  if (addOns.length === 0) {
     return null;
   }
 
@@ -53,7 +49,7 @@ async function PerfectAddOnsContent() {
           </motion.p>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
-            {addOns.data.items.map((item, index) => (
+            {addOns.map((item, index) => (
               <motion.div
                 key={item.id}
                 {...reveal({

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import * as motion from "motion/react-client";
 
 import { cn } from "@/lib/utils";
+import { optional } from "@/lib/optional";
 import { getPublic } from "@/lib/public-api";
 import { alternateX, reveal, stagger } from "@/lib/motion";
 
@@ -26,20 +27,38 @@ const rotations = [
   "-rotate-2",
 ];
 
-async function CustomerDesigns({ cardCaption }: { cardCaption: string }) {
-  const { data, ok } = await getPublic<{
-    data: {
-      items: CustomerDesign[];
-    };
-  }>("/api/v1/designs/showcase?limit=5");
+/**
+ * The page is public, so it only shows a first name. `made_by` can hold the
+ * customer's email or phone number instead of a name.
+ */
+function publicName(madeBy: string | null) {
+  const name = madeBy?.trim() ?? "";
 
-  if (!ok) {
-    throw new Error("Failed to fetch designs showcase");
+  return /[@\d]/.test(name) ? "" : name.split(/\s+/)[0];
+}
+
+async function CustomerDesigns() {
+  const t = await getTranslations("LandingDesignedByOurCustomers");
+  const tCommon = await getTranslations("Common");
+  const response = await optional(
+    getPublic<{
+      data: {
+        items: CustomerDesign[];
+      };
+    }>("/api/v1/designs/showcase?limit=5"),
+  );
+
+  if (!response) {
+    return (
+      <li className="col-span-full text-sm text-foreground/70">
+        {tCommon("CantLoadData")}
+      </li>
+    );
   }
 
   return (
     <>
-      {data.data.items.map((review, index) => (
+      {response.data.data.items.map((review, index) => (
         <motion.li
           key={review.id}
           className="group"
@@ -75,9 +94,9 @@ async function CustomerDesigns({ cardCaption }: { cardCaption: string }) {
 
             <div className={cn("pt-4 text-center")}>
               <h3 className="text-sm font-semibold text-foreground">
-                {review.made_by}
+                {publicName(review.made_by) || t("AnonymousCustomer")}
               </h3>
-              <p className="text-[11px] text-[#9caf88]">{cardCaption}</p>
+              <p className="text-[11px] text-[#9caf88]">{t("CardCaption")}</p>
             </div>
           </div>
         </motion.li>
@@ -114,7 +133,7 @@ function CustomerDesignsSkeleton() {
 export default async function DesignedByOurCustomers({
   section,
 }: {
-  section: HomePageSections["real_creations"];
+  section?: HomePageSections["real_creations"];
 }) {
   const t = await getTranslations("LandingDesignedByOurCustomers");
 
@@ -123,23 +142,23 @@ export default async function DesignedByOurCustomers({
       <div className="container max-w-6xl">
         <div className="py-20">
           <LandingSubtitle className="text-center">
-            {section.subtitle ?? t("Eyebrow")}
+            {section?.subtitle ?? t("Eyebrow")}
           </LandingSubtitle>
 
           <LandingTitle className="mb-6 text-center">
-            {section.title ?? t("Title")}
+            {section?.title ?? t("Title")}
           </LandingTitle>
 
           <motion.p
             {...reveal({ y: 8, amount: 0.4 })}
             className="mx-auto mb-12 mt-4 max-w-100 text-center text-sm md:text-base"
           >
-            {section.description ?? t("Description")}
+            {section?.description ?? t("Description")}
           </motion.p>
 
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
             <Suspense fallback={<CustomerDesignsSkeleton />}>
-              <CustomerDesigns cardCaption={t("CardCaption")} />
+              <CustomerDesigns />
             </Suspense>
           </ul>
 

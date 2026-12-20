@@ -2,6 +2,7 @@ import ApiImage from "@/components/reusable/api-image";
 import { Suspense } from "react";
 import { Card } from "../ui/card";
 import { cn } from "@/lib/utils";
+import { optional } from "@/lib/optional";
 import { Link } from "@/i18n/navigation";
 import { Skeleton } from "../ui/skeleton";
 import LandingTitle from "./landing-title";
@@ -16,7 +17,16 @@ const GRID_CLASS = "grid grid-cols-1 gap-4 md:auto-rows-[220px] md:grid-cols-3";
 
 async function Occasions() {
   const t = await getTranslations("LandingShopTheMoment");
-  const occasions = await getOccasions();
+  const tCommon = await getTranslations("Common");
+  const occasions = await optional(getOccasions());
+
+  if (!occasions) {
+    return (
+      <p className="col-span-full text-sm text-foreground/70">
+        {tCommon("CantLoadData")}
+      </p>
+    );
+  }
 
   return (
     <motion.ul
@@ -73,7 +83,7 @@ async function Occasions() {
                   {/* Bottom */}
                   <div className="flex items-end justify-between gap-4">
                     <span className="rounded-full bg-black/25 px-4 py-2 text-sm text-white backdrop-blur-sm">
-                      {item.products_count ?? 0} {t("designs")}
+                      {t("designs", { count: item.products_count ?? 0 })}
                     </span>
 
                     <span className="flex items-center gap-2 rounded-full border border-white/40 bg-black/20 px-5 py-2.5 text-sm font-medium text-white backdrop-blur-sm transition-all duration-300 group-hover:bg-white group-hover:text-black">
@@ -115,7 +125,7 @@ function OccasionsSkeleton() {
 export default async function ShopTheMoment({
   section,
 }: {
-  section: HomePageSections["shop_the_moment"];
+  section?: HomePageSections["shop_the_moment"];
 }) {
   const t = await getTranslations("LandingShopTheMoment");
 
@@ -123,9 +133,9 @@ export default async function ShopTheMoment({
     <section className="bg-border">
       <div className="container max-w-7xl">
         <div className="py-20">
-          <LandingSubtitle>{section.subtitle ?? t("Eyebrow")}</LandingSubtitle>
+          <LandingSubtitle>{section?.subtitle ?? t("Eyebrow")}</LandingSubtitle>
 
-          <LandingTitle>{section.title ?? t("Title")}</LandingTitle>
+          <LandingTitle>{section?.title ?? t("Title")}</LandingTitle>
 
           <Suspense fallback={<OccasionsSkeleton />}>
             <Occasions />

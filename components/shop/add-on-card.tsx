@@ -24,14 +24,14 @@ export default async function AddOnCard({ item }: { item: Product }) {
         </div>
 
         <div className="flex flex-col p-4">
-          <p className="text-sm font-semibold leading-snug mb-1.5 text-foreground">
-            {item.name.slice(0, 15)}...
+          <p className="text-sm font-semibold leading-snug mb-1.5 text-foreground line-clamp-1">
+            {item.name}
           </p>
           <p className="text-sm font-bold text-foreground mb-3">
             {tShop("AED")} {item.price_from}
-            {item.variants[0].compare_at_price && (
-              <span className="line-through ml-2 text-muted-foreground/40 font-medium">
-                {tShop("AED")} {item.variants[0].compare_at_price}
+            {item.variants[0]?.compare_at_price && (
+              <span className="line-through ms-2 text-muted-foreground/40 font-medium">
+                {tShop("AED")} {item.variants[0]?.compare_at_price}
               </span>
             )}
           </p>

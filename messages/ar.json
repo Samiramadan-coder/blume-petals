@@ -177,7 +177,7 @@
     "Description": "اختر الشكل، وحدد كل زهرة، ثم أضف اللمسات النهائية.",
     "PrimaryCta": "ابدأ التصميم",
     "SecondaryCta": "تصفح المجموعات",
-    "Stats": "+2000 باقة مصممة · تقييم 4.9★ · استلام في نفس اليوم"
+    "Stats": "{bouquets} باقة مصممة · تقييم {rating}★ · استلام في نفس اليوم"
   },
   "LandingShopByCategory": {
     "Eyebrow": "تصفح تشكيلتنا",
@@ -202,13 +202,13 @@
       },
       "CraftAndDeliver": {
         "Title": "نجهز ونوصل",
-        "Description": "يقوم خبراؤنا بتجهيز باقتك بعناية وتوصيلها طازجة."
+        "Description": "يقوم خبراؤنا بتجهيز باقتك بعناية وتوصيلها جاهزة للإهداء."
       }
     }
   },
   "LandingBouquetBuilder": {
     "CardEyebrow": "خيارات لا نهائية",
-    "CardTitle": "+80 زهرة",
+    "CardTitle": "{count, plural, few {{count} زهرات} other {{count} زهرة}}",
     "Eyebrow": "مصمم الباقات",
     "Title": "اصنع تصميما لا يشبه إلا ذوقك",
     "Description": "يوفر لك المصمم التفاعلي حرية كاملة في كل قرار إبداعي، من أول ساق حتى آخر ربطة.",
@@ -220,7 +220,7 @@
       },
       "SelectStem": {
         "Title": "اختر كل ساق",
-        "Description": "امزج بين أكثر من 80 زهرة طازجة."
+        "Description": "امزج بين زهور صناعية فاخرة كما تحب."
       },
       "PickWrapping": {
         "Title": "اختر التغليف",
@@ -236,7 +236,7 @@
   "LandingShopTheMoment": {
     "occaasion": "المناسبة",
     "shopNow": "تسوق الآن",
-    "designs": "تصاميم",
+    "designs": "{count, plural, one {تصميم واحد} two {تصميمان} few {{count} تصاميم} many {{count} تصميما} other {{count} تصميم}}",
     "Eyebrow": "تسوق حسب المناسبة",
     "Title": "اختر باقتك للمناسبة"
   },
@@ -306,7 +306,7 @@
     }
   },
   "LandingTodayExclusiveOffers": {
-    "Badge": "تخفيض سريع - حتى 30%",
+    "Badge": "خصم حتى {percent}%",
     "Title": "عروض اليوم الحصرية",
     "Description": "باقات مختارة وتنسيقات محفوظة بأسعار خاصة لليوم فقط.",
     "PrimaryCta": "تسوق التخفيض",
@@ -337,6 +337,7 @@
     "Title": "صممها عملاؤنا",
     "Description": "كل باقة بالأسفل تم تصميمها عبر مُصمم الباقات المخصص لدينا - ولا توجد باقتان متطابقتان.",
     "CardCaption": "تم تصميمها بمُصمم الباقات لدينا",
+    "AnonymousCustomer": "عميل بلومي",
     "PrimaryCta": "ابدأ تصميمك"
   },
   "AboutHero": {

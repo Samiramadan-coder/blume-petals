@@ -1,7 +1,12 @@
 import { cache } from "react";
 import { getPublic } from "@/lib/public-api";
 import { AppSettings, Category, Occasion } from "@/types/landing";
-import { AboutPageSections, HomePageSections } from "@/types/home-page";
+import type { Flower } from "@/types/products";
+import type {
+  AboutPageSections,
+  HomePageSections,
+  SiteStats,
+} from "@/types/home-page";
 
 // Fetch categories and app settings from the API with caching.
 export const getCategories = cache(async () => {
@@ -53,6 +58,25 @@ export const getHomeSections = cache(async () => {
   }
 
   return data.data.sections;
+});
+
+// Fetch the public store figures (bouquets designed, rating, ...) with caching.
+export const getStats = cache(async () => {
+  const { data } = await getPublic<{ data: SiteStats }>("/api/v1/stats", {
+    revalidate: 300,
+  });
+
+  return data.data;
+});
+
+// How many different flowers the bouquet builder offers.
+export const getBuilderFlowersCount = cache(async () => {
+  const { data } = await getPublic<{ data: { items: Flower[] } }>(
+    "/api/v1/builder/flowers",
+    { revalidate: 300 },
+  );
+
+  return new Set(data.data.items.map((flower) => flower.product_id)).size;
 });
 
 // Fetch About Sections from the API with caching.

@@ -72,7 +72,7 @@ async function Occasions() {
 
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-[#9a8e84]">
-                      {item.products_count ?? 0} {t("designs")}
+                      {t("designs", { count: item.products_count ?? 0 })}
                     </span>
 
                     <Link

@@ -28,7 +28,7 @@ export default function AddOnCardAddVariantToCart({
     setQuantity(Math.max(Math.floor(nextQuantity), 1));
   };
 
-  if (!item.variants[0].in_stock) {
+  if (!item.variants[0]?.in_stock) {
     return null;
   }
 

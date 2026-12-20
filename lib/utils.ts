@@ -98,3 +98,11 @@ export const formatDate = (date: string | Date) =>
     month: "short",
     year: "numeric",
   });
+
+/** Discount from `compareAtPrice` to `price` in whole percent, 0 if none. */
+export function discountPercent(price: string, compareAtPrice: string | null) {
+  const before = Number(compareAtPrice);
+  const now = Number(price);
+
+  return before > now ? Math.round(((before - now) / before) * 100) : 0;
+}

@@ -177,7 +177,7 @@
     "Description": "Choose your shape, pick every flower, and add the finishing touches.",
     "PrimaryCta": "Start Building",
     "SecondaryCta": "Browse Collections",
-    "Stats": "2,000+ bouquets designed · 4.9★ rating · same-day pickup"
+    "Stats": "{bouquets} bouquets designed · {rating}★ rating · same-day pickup"
   },
   "LandingShopByCategory": {
     "Eyebrow": "Browse our range",
@@ -202,13 +202,13 @@
       },
       "CraftAndDeliver": {
         "Title": "We Craft and Deliver",
-        "Description": "Our florists prepare your bouquet with care and deliver it fresh."
+        "Description": "Our florists prepare your bouquet with care and deliver it ready to enjoy."
       }
     }
   },
   "LandingBouquetBuilder": {
     "CardEyebrow": "Infinite combinations",
-    "CardTitle": "80+ Flowers",
+    "CardTitle": "{count} Flowers",
     "Eyebrow": "The bouquet builder",
     "Title": "Build Something <br /> Only You Could Design",
     "Description": "Our interactive builder puts every creative choice in your hands, from the very first stem to the final ribbon tie.",
@@ -220,7 +220,7 @@
       },
       "SelectStem": {
         "Title": "Select Every Stem",
-        "Description": "Mix and match from 80+ fresh flowers."
+        "Description": "Mix and match premium artificial flowers."
       },
       "PickWrapping": {
         "Title": "Pick Your Wrapping",
@@ -236,7 +236,7 @@
   "LandingShopTheMoment": {
     "occaasion": "Occasion",
     "shopNow": "Shop Now",
-    "designs": "Designs",
+    "designs": "{count, plural, one {{count} Design} other {{count} Designs}}",
     "Eyebrow": "Shop the moment",
     "Title": "Shop by Occasion"
   },
@@ -306,7 +306,7 @@
     }
   },
   "LandingTodayExclusiveOffers": {
-    "Badge": "Flash Sale - Up to 30% Off",
+    "Badge": "Up to {percent}% Off",
     "Title": "Today's Exclusive Offers",
     "Description": "Select bouquets and preserved arrangements at special prices for today only.",
     "PrimaryCta": "Shop Sale",
@@ -337,6 +337,7 @@
     "Title": "Designed by Our Customers",
     "Description": "Every bouquet below was built using our Custom Bouquet Builder - no two are the same.",
     "CardCaption": "Built with our Bouquet Builder",
+    "AnonymousCustomer": "Blúme customer",
     "PrimaryCta": "Start Your Own"
   },
   "AboutHero": {

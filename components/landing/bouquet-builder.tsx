@@ -1,5 +1,6 @@
 import ApiImage from "@/components/reusable/api-image";
 import { cn } from "@/lib/utils";
+import { features } from "@/constants/home-page";
 import MainButton from "../ui/main-button";
 import LandingTitle from "./landing-title";
 import * as motion from "motion/react-client";
@@ -10,11 +11,25 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 export default async function BouquetBuilder({
   section,
+  flowersCount,
 }: {
-  section: HomePageSections["bouquet_builder"];
+  section?: HomePageSections["bouquet_builder"];
+  flowersCount: number | null;
 }) {
   const t = await getTranslations("LandingBouquetBuilder");
   const locale = await getLocale();
+  const items = section
+    ? section.items.map((item) => ({
+        ...item,
+        icon: item.icon && (
+          <ApiImage src={item.icon} alt="" width={16} height={16} />
+        ),
+      }))
+    : features.map(({ key, icon }) => ({
+        title: t(`Features.${key}.Title`),
+        subtitle: t(`Features.${key}.Description`),
+        icon: <span aria-hidden="true">{icon}</span>,
+      }));
 
   return (
     <section>
@@ -30,34 +45,36 @@ export default async function BouquetBuilder({
               className="aspect-square w-full rounded-4xl object-cover"
             />
 
-            <motion.div
-              {...reveal({ y: 8, delay: 0.12, amount: 0.3 })}
-              className="absolute -bottom-5 -inset-e-3 rounded-2xl bg-primary px-5 py-4 shadow-[0_8px_32px_rgba(203,182,130,0.4)] sm:-inset-e-5"
-            >
-              <p className="text-xs font-semibold uppercase tracking-wider">
-                {t("CardEyebrow")}
-              </p>
-
-              <p
-                className={cn(
-                  "text-2xl font-bold",
-                  locale === "en" && "font-heading",
-                )}
+            {flowersCount ? (
+              <motion.div
+                {...reveal({ y: 8, delay: 0.12, amount: 0.3 })}
+                className="absolute -bottom-5 -inset-e-3 rounded-2xl bg-primary px-5 py-4 shadow-[0_8px_32px_rgba(203,182,130,0.4)] sm:-inset-e-5"
               >
-                {t("CardTitle")}
-              </p>
-            </motion.div>
+                <p className="text-xs font-semibold uppercase tracking-wider">
+                  {t("CardEyebrow")}
+                </p>
+
+                <p
+                  className={cn(
+                    "text-2xl font-bold",
+                    locale === "en" && "font-heading",
+                  )}
+                >
+                  {t("CardTitle", { count: flowersCount })}
+                </p>
+              </motion.div>
+            ) : null}
           </motion.div>
 
           <div>
             <LandingSubtitle>
-              {section.subtitle ?? t("Eyebrow")}
+              {section?.subtitle ?? t("Eyebrow")}
             </LandingSubtitle>
 
             <LandingTitle className="mb-0">
               <span
                 dangerouslySetInnerHTML={{
-                  __html: section.title ?? t("Title"),
+                  __html: section?.title ?? t("Title"),
                 }}
               />
             </LandingTitle>
@@ -66,11 +83,11 @@ export default async function BouquetBuilder({
               {...reveal({ x: 10, amount: 0.3 })}
               className="my-5 max-w-100 text-base leading-relaxed text-[#6b5b45]"
             >
-              {section.description ?? t("Description")}
+              {section?.description ?? t("Description")}
             </motion.p>
 
             <ul className="mb-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
-              {section.items.map((feature, index) => (
+              {items.map((feature, index) => (
                 <motion.li
                   key={index}
                   {...reveal({
@@ -81,9 +98,7 @@ export default async function BouquetBuilder({
                   className="flex items-start gap-4"
                 >
                   <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-border text-base">
-                    {feature.icon && (
-                      <ApiImage src={feature.icon} alt="" width={16} height={16} />
-                    )}
+                    {feature.icon}
                   </div>
 
                   <div>

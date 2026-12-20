@@ -1,5 +1,5 @@
 import ApiImage from "@/components/reusable/api-image";
-import { cn } from "@/lib/utils";
+import { cn, discountPercent } from "@/lib/utils";
 import { Badge } from "../ui/badge";
 import { Rating } from "../ui/rating";
 import { cookies } from "next/headers";
@@ -33,14 +33,9 @@ export default async function CardItem({
   const isLoggedIn = Boolean(cookieStore.get("token")?.value);
   const isOutOfStock = item.variants.every((variant) => !variant.in_stock);
   const saleVariant = item.variants.find((variant) => variant.compare_at_price);
-  const percentageOff =
-    saleVariant && saleVariant.compare_at_price
-      ? Math.round(
-          ((+saleVariant.compare_at_price - +saleVariant.price) /
-            +saleVariant.compare_at_price) *
-            100,
-        )
-      : 0;
+  const percentageOff = saleVariant
+    ? discountPercent(saleVariant.price, saleVariant.compare_at_price)
+    : 0;
   // `price_from` is the cheapest variant, so the crossed-out price shown next
   // to it has to come from that same variant (not simply the first one).
   const cheapestVariant =
