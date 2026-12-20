@@ -1,10 +1,8 @@
 import OrderCard from "@/components/account/orders/order-card";
-import { OrderDetailsSkeleton } from "@/components/account/orders/order-details-skeleton";
 import VerifyOrder from "@/components/account/orders/verify-order";
 import { http, HttpError } from "@/lib/http";
 import { OrderItem } from "@/types/account";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 type params = {
   ["order-id"]?: string;
@@ -14,19 +12,22 @@ type searchParams = {
   payment: string;
 };
 
-async function Order({
+export default async function OrderPage({
   params,
   searchParams,
 }: {
-  params: params;
-  searchParams: searchParams;
+  params: Promise<params>;
+  searchParams: Promise<searchParams>;
 }) {
+  const { "order-id": orderId } = await params;
+  const { payment } = await searchParams;
+
   const { data, ok } = await http
     .get<{
       data: {
         order: OrderItem;
       };
-    }>(`/api/v1/orders/${params["order-id"]}`)
+    }>(`/api/v1/orders/${orderId}`)
     .catch((error: unknown) => {
       // An unknown order id is a 404, not a server error.
       if (error instanceof HttpError && error.status === 404) notFound();
@@ -39,25 +40,8 @@ async function Order({
 
   return (
     <>
-      <VerifyOrder
-        payment={searchParams.payment}
-        orderId={params["order-id"]}
-      />
+      <VerifyOrder payment={payment} orderId={orderId} />
       <OrderCard order={data.data.order} defaultOpen={true} />
     </>
-  );
-}
-
-export default async function OrderPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<params>;
-  searchParams: Promise<searchParams>;
-}) {
-  return (
-    <Suspense fallback={<OrderDetailsSkeleton />}>
-      <Order params={await params} searchParams={await searchParams} />
-    </Suspense>
   );
 }

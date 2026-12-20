@@ -6,9 +6,10 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 
-import { Suspense } from "react";
-import { http } from "@/lib/http";
+import { cache } from "react";
 import { cookies } from "next/headers";
+import { notFound } from "next/navigation";
+import { http, HttpError } from "@/lib/http";
 import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 import { getSettings } from "@/lib/common-requestes";
@@ -18,10 +19,30 @@ import ProductAddOns from "@/components/shop/product-add-ons";
 import SimilarProducts from "@/components/shop/similar-products";
 import ProductVariants from "@/components/shop/product-variants";
 import { ProductDetails as ProductDetailsType } from "@/types/products";
-import ProductPageSkeleton from "@/components/shop/skeleton/product-details-skeleton";
 
 type Params = { slug: string };
 type SearchParams = { addOnsPage: string; reviewPage: string };
+
+// Shared by the metadata and the page, so the product is requested once.
+const getProduct = cache(async (slug: string) => {
+  const { data, ok } = await http
+    .get<{
+      data: {
+        product: ProductDetailsType;
+      };
+    }>(`/api/v1/products/${slug}`)
+    .catch((error: unknown) => {
+      // An unknown slug is a 404, not a server error.
+      if (error instanceof HttpError && error.status === 404) notFound();
+      throw error;
+    });
+
+  if (!ok) {
+    throw new Error("Failed to fetch product details");
+  }
+
+  return data.data.product;
+});
 
 // Generate metadata for the product page based on the product slug
 export async function generateMetadata({
@@ -31,50 +52,32 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
 
-  const { data: productData, ok: ok1 } = await http.get<{
-    data: {
-      product: ProductDetailsType;
-    };
-  }>(`/api/v1/products/${slug}`);
-
-  if (!ok1) {
-    throw new Error("Failed to fetch product details");
-  }
+  const product = await getProduct(slug);
 
   return {
-    title: productData?.data?.product?.name,
-    description: productData?.data?.product?.description,
+    title: product?.name,
+    description: product?.description,
   };
 }
 
-async function Product({
+export default async function ProductPage({
   params,
   searchParams,
 }: {
-  params: Params;
-  searchParams: SearchParams;
+  params: Promise<Params>;
+  searchParams: Promise<SearchParams>;
 }) {
-  const { slug } = params;
+  const { slug } = await params;
   const cookie = await cookies();
   const token = cookie.get("token")?.value;
-  const { addOnsPage, reviewPage } = searchParams;
+  const { addOnsPage, reviewPage } = await searchParams;
   const t = await getTranslations("AppHeader");
 
-  const [{ data: productData, ok: ok1 }, appSettings] = await Promise.all([
-    http.get<{
-      data: {
-        product: ProductDetailsType;
-      };
-    }>(`/api/v1/products/${slug}`),
-
+  const [product, appSettings] = await Promise.all([
+    getProduct(slug),
     getSettings(),
   ]);
 
-  if (!ok1) {
-    throw new Error("Failed to fetch product details");
-  }
-
-  const product = productData.data.product;
   const { images, similar } = product;
 
   return (
@@ -111,19 +114,5 @@ async function Product({
         <SimilarProducts products={similar} />
       </div>
     </main>
-  );
-}
-
-export default async function ProductPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<Params>;
-  searchParams: Promise<SearchParams>;
-}) {
-  return (
-    <Suspense fallback={<ProductPageSkeleton />}>
-      <Product params={await params} searchParams={await searchParams} />
-    </Suspense>
   );
 }

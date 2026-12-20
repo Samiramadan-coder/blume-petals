@@ -2,12 +2,11 @@ import { Suspense } from "react";
 import { http } from "@/lib/http";
 import { Bell } from "lucide-react";
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { Pagination } from "@/types/shared";
 import { Badge } from "@/components/ui/badge";
 import { getTranslations } from "next-intl/server";
 import { Notification } from "@/types/notifications";
-import { redirect, unstable_rethrow } from "next/navigation";
+import { unstable_rethrow } from "next/navigation";
 import FilterControl from "@/components/notifications/filter-control";
 import PaginationTemplate from "@/components/reusable/pagination-template";
 import NotificationsError from "@/components/notifications/notifications-error";
@@ -146,10 +145,6 @@ export default async function NotificationsPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  // Redirect before anything streams, so signed-out visitors (and crawlers)
-  // get a real redirect instead of a 200 with a skeleton.
-  if (!(await cookies()).has("token")) redirect("/login");
-
   const t = await getTranslations("Notifications");
   const pageSearchParams = await searchParams;
 

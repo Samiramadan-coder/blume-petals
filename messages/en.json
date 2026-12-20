@@ -819,5 +819,110 @@
     "Description": "The page you are looking for may have been moved, renamed, or is no longer available. Let's get you back to something beautiful.",
     "BackHome": "Back to Home",
     "BrowseShop": "Browse the Shop"
+  },
+  "Errors": {
+    "Actions": {
+      "Home": "Back to Home",
+      "Shop": "Browse the Shop",
+      "Cart": "Back to Cart",
+      "Orders": "Back to Orders",
+      "Login": "Back to Sign In"
+    },
+    "General": {
+      "Title": "Something went wrong",
+      "Description": "We couldn't load this page. Please try again in a moment."
+    },
+    "Home": {
+      "Title": "We couldn't load the home page",
+      "Description": "Something went wrong on our side. Try again, or go straight to the shop."
+    },
+    "About": {
+      "Title": "We couldn't load our story",
+      "Description": "The About page is not available right now. Please try again."
+    },
+    "Contact": {
+      "Title": "We couldn't load the contact page",
+      "Description": "Our contact details are not available right now. Please try again."
+    },
+    "Occasions": {
+      "Title": "We couldn't load the occasions",
+      "Description": "Try again, or browse all our bouquets in the shop."
+    },
+    "Privacy": {
+      "Title": "We couldn't load the privacy policy",
+      "Description": "The privacy policy is not available right now. Please try again."
+    },
+    "Terms": {
+      "Title": "We couldn't load the terms",
+      "Description": "The terms and conditions are not available right now. Please try again."
+    },
+    "Shop": {
+      "Title": "We couldn't load the shop",
+      "Description": "The products are not available right now. Please try again."
+    },
+    "Product": {
+      "Title": "We couldn't load this product",
+      "Description": "Try again, or browse the rest of our products."
+    },
+    "Notifications": {
+      "Title": "We couldn't load your notifications",
+      "Description": "Please try again in a moment."
+    },
+    "Cart": {
+      "Title": "We couldn't load your cart",
+      "Description": "Try again in a moment, or keep browsing the shop."
+    },
+    "Checkout": {
+      "Title": "We couldn't load the checkout",
+      "Description": "Try again, or go back to your cart."
+    },
+    "Wishlist": {
+      "Title": "We couldn't load your wishlist",
+      "Description": "Please try again in a moment."
+    },
+    "Builder": {
+      "Title": "We couldn't open the bouquet builder",
+      "Description": "The flowers and templates are not available right now. Please try again."
+    },
+    "Account": {
+      "Title": "We couldn't load your account",
+      "Description": "Please try again in a moment."
+    },
+    "Profile": {
+      "Title": "We couldn't load your profile",
+      "Description": "Please try again in a moment."
+    },
+    "Addresses": {
+      "Title": "We couldn't load your addresses",
+      "Description": "Please try again in a moment."
+    },
+    "Designs": {
+      "Title": "We couldn't load your designs",
+      "Description": "Please try again in a moment."
+    },
+    "Orders": {
+      "Title": "We couldn't load your orders",
+      "Description": "Please try again in a moment."
+    },
+    "Order": {
+      "Title": "We couldn't load this order",
+      "Description": "Try again, or go back to your orders."
+    },
+    "Login": {
+      "Title": "We couldn't open the sign-in page",
+      "Description": "Please try again in a moment."
+    },
+    "Register": {
+      "Title": "We couldn't open the sign-up page",
+      "Description": "Please try again in a moment."
+    },
+    "ForgotPassword": {
+      "Title": "We couldn't open the password recovery page",
+      "Description": "Try again, or go back to sign in."
+    },
+    "ResetPassword": {
+      "Title": "We couldn't open the password reset page",
+      "Description": "Try again, or go back to sign in."
+    }
   }
 }
