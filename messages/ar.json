@@ -685,6 +685,7 @@
     "CouponCodeRequired": "رمز القسيمة مطلوب",
     "Discount": "الخصم",
     "OutOfStock": "غير متوفر",
+    "RemoveOutOfStockItems": "بعض المنتجات في سلتك غير متوفرة. احذفها للمتابعة.",
     "MaximumQuantityReached": "تم الوصول إلى الحد الأقصى للكمية لهذا المنتج. لا يمكنك إضافة المزيد إلى السلة.",
     "Delivery": "توصيل",
     "Pickup": "استلام من المتجر",

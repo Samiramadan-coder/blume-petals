@@ -1,4 +1,5 @@
 import { http } from "@/lib/http";
+import { optional } from "@/lib/optional";
 import { Product } from "@/types/products";
 import CardItem from "@/components/shop/card-item";
 import CardItems from "@/components/shop/card-items";
@@ -11,21 +12,27 @@ export default async function CartPage() {
   const locale = await getLocale();
   const t = await getTranslations("Shop");
 
-  const { data, ok } = await http.get<{
-    data: {
-      items: Product[];
-    };
-  }>(`/api/v1/products`, {
-    params: {
-      sort: "rating",
-      made_to_order: 0,
-      per_page: 3,
-    },
-  });
-
-  if (!ok) {
-    throw new Error("Failed to fetch top rated products");
-  }
+  // Only suggestions: the cart has to stay usable without them.
+  const suggestions = await optional(
+    http.get<{
+      data: {
+        items: Product[];
+      };
+    }>(`/api/v1/products`, {
+      params: {
+        sort: "rating",
+        made_to_order: 0,
+        per_page: 3,
+      },
+      // This page re-renders after every cart change. The hearts depend on the
+      // wishlist, so the same tag refreshes them.
+      next: {
+        tags: ["wishlist-count"],
+        revalidate: 120,
+      },
+    }),
+  );
+  const suggestedProducts = suggestions?.data.data.items ?? [];
 
   return (
     <main>
@@ -36,22 +43,26 @@ export default async function CartPage() {
 
             <CardItems />
 
-            <h3
-              className={cn(
-                "text-2xl font-bold text-foreground",
-                locale === "en" && "font-heading",
-              )}
-            >
-              {t("YouMightAlsoLike")}
-            </h3>
+            {suggestedProducts.length > 0 && (
+              <>
+                <h3
+                  className={cn(
+                    "text-2xl font-bold text-foreground",
+                    locale === "en" && "font-heading",
+                  )}
+                >
+                  {t("YouMightAlsoLike")}
+                </h3>
 
-            <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {data.data.items.map((item) => (
-                <div key={item.id}>
-                  <CardItem item={item} imageClassName="h-[320px]" />
+                <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {suggestedProducts.map((item) => (
+                    <div key={item.id}>
+                      <CardItem item={item} imageClassName="h-[320px]" />
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              </>
+            )}
           </div>
 
           <div className="w-full max-w-md space-y-6 bg-[#fcfaf8]">

@@ -8,6 +8,8 @@ import { Link } from "@/i18n/navigation";
 import { Truck, Store } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCart } from "@/providers/cart-provider";
+import { PickupLocation } from "@/types/products";
+import { Address, Country } from "@/types/account";
 import NoDataFounded from "../reusable/no-data-founded";
 import AddresssPreview from "./complete-order/address-preview";
 import OrderFinalDetails from "./complete-order/order-final-details";
@@ -16,15 +18,20 @@ import PickupLocationsPreview from "./complete-order/pickup-location-preview";
 const formatMoney = (value: number) => value.toFixed(2);
 
 export default function CompleteOrder({
+  addresses,
+  countries,
+  pickupLocations,
   coupon: validatedCoupon,
   rejectedCouponCode: rejectedCode,
 }: {
+  addresses: Address[];
+  countries: Country[];
+  pickupLocations: PickupLocation[];
   // Priced by the API for this cart; never taken from the URL.
   coupon: { code: string; discount: number } | null;
   rejectedCouponCode: string | null;
 }) {
   const cart = useCart();
-  const { addresses, pickupLocations, countries } = cart;
   const locale = useLocale();
   const t = useTranslations("Shop");
   // The cart is emptied as soon as the order is created, while this page is

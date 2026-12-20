@@ -9,7 +9,7 @@ export default function CardSummary() {
   return (
     <>
       {summary && items.length > 0 && (
-        <ValidateCoupon key={JSON.stringify(summary)} summary={summary} />
+        <ValidateCoupon summary={summary} />
       )}
     </>
   );

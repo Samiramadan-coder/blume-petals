@@ -2,7 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
-import { http, ValidationError } from "./http";
+import { http, HttpError, ValidationError } from "./http";
 import { Coupon, CouponFormValues } from "@/types/products";
 import { OrderItem } from "@/types/account";
 
@@ -20,6 +20,8 @@ export async function addToWishlistAction(
     updateTag("wishlist-count");
     return { success: true };
   } catch (error) {
+    // A 401 redirects to logout; don't report it as a failed request.
+    unstable_rethrow(error);
     console.error("Error adding to wishlist:", error);
     return { success: false };
   }
@@ -44,12 +46,13 @@ export async function addToCartAction(
     updateTag("cart-count");
     return { success: true };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Error adding to cart:", error);
     if (error instanceof ValidationError) {
       return {
         success: false,
-        message:
-          Object.values(error.errors).flat().join(", ") || "Invalid value",
+        // Without a reason the caller shows its own translated message.
+        message: Object.values(error.errors).flat().join(", ") || undefined,
       };
     }
     return { success: false };
@@ -70,6 +73,14 @@ export async function removeFromCartAction(
   } catch (error) {
     // A 401 redirects to logout; don't report it as a failed request.
     unstable_rethrow(error);
+
+    // Already gone, e.g. removed in another tab: show the current cart.
+    if (error instanceof HttpError && error.status === 404) {
+      updateTag("cart-count");
+      updateTag("cart");
+      return { success: true };
+    }
+
     console.error("Error removing from cart:", error);
     return { success: false };
   }
@@ -94,11 +105,18 @@ export async function updateCartQuantityAction(
   } catch (error) {
     unstable_rethrow(error);
     console.error("Error updating cart quantity:", error);
+
+    // The item was removed elsewhere: show the current cart.
+    if (error instanceof HttpError && error.status === 404) {
+      updateTag("cart-count");
+      updateTag("cart");
+    }
+
     if (error instanceof ValidationError) {
       return {
         success: false,
-        message:
-          Object.values(error.errors).flat().join(", ") || "Invalid value",
+        // Without a reason the caller shows its own translated message.
+        message: Object.values(error.errors).flat().join(", ") || undefined,
       };
     }
     return { success: false };

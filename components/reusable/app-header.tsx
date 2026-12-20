@@ -1,5 +1,6 @@
 import AppLogo from "./app-logo";
 import { http } from "@/lib/http";
+import { optional } from "@/lib/optional";
 import { cookies } from "next/headers";
 import { Pagination, User } from "@/types/shared";
 import { getTranslations } from "next-intl/server";
@@ -28,14 +29,15 @@ export default async function AppHeader() {
   let addedToCartCount = 0;
 
   if (isAuthenticated) {
-    const [{ data: userData }, { data: wishlistData }, { data: cartData }] =
-      await Promise.all([
-        http.get<UserResponse>("/api/v1/auth/me", {
-          next: {
-            tags: ["user"],
-          },
-        }),
+    // The header is on every page, so a failed badge must not take the page down.
+    const [{ data: userData }, wishlist, cart] = await Promise.all([
+      http.get<UserResponse>("/api/v1/auth/me", {
+        next: {
+          tags: ["user"],
+        },
+      }),
 
+      optional(
         http.get<{
           data: { pagination: Pagination };
         }>("/api/v1/favorites", {
@@ -44,7 +46,9 @@ export default async function AppHeader() {
             revalidate: 120,
           },
         }),
+      ),
 
+      optional(
         http.get<{
           data: { cart: { items: [] } };
         }>("/api/v1/cart", {
@@ -53,11 +57,12 @@ export default async function AppHeader() {
             revalidate: 120,
           },
         }),
-      ]);
+      ),
+    ]);
 
     user = userData.data.user;
-    wishlistCount = wishlistData.data.pagination.total;
-    addedToCartCount = cartData.data.cart.items.length;
+    wishlistCount = wishlist?.data.data.pagination.total ?? 0;
+    addedToCartCount = cart?.data.data.cart.items.length ?? 0;
   }
 
   return (

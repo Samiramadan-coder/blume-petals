@@ -103,7 +103,7 @@ export type Coupon = {
 
 export const couponSchema = (t: T) =>
   z.object({
-    coupon_code: z.string().min(1, t("CouponCodeRequired")),
+    coupon_code: z.string().trim().min(1, t("CouponCodeRequired")),
   });
 
 export type CouponFormValues = z.infer<ReturnType<typeof couponSchema>>;
