@@ -3,7 +3,9 @@ import { optional } from "@/lib/optional";
 import { getPublic } from "@/lib/public-api";
 import { PickupLocation } from "@/types/products";
 import { AddressesResponse, Country } from "@/types/account";
-import CompleteOrder from "@/components/shop/complete-order";
+import CompleteOrder, {
+  type RejectedCoupon,
+} from "@/components/shop/complete-order";
 import { validateCouponCodeAction } from "@/lib/shop-actions";
 
 type SearchParams = {
@@ -41,7 +43,7 @@ export default async function CartOrderPage({
   // prices the code against the user's current cart, so editing the URL (or
   // opening a stale link after the coupon expired) can't change what is shown.
   let coupon: { code: string; discount: number } | null = null;
-  let couponRejected = false;
+  let rejectedCoupon: RejectedCoupon | null = null;
 
   if (requestedCode && couponResult) {
     const discount = couponResult.success
@@ -54,7 +56,15 @@ export default async function CartOrderPage({
         discount,
       };
     } else {
-      couponRejected = true;
+      const errors = couponResult.success ? undefined : couponResult.errors;
+
+      rejectedCoupon = {
+        code: requestedCode,
+        // No field errors means the check itself failed (API down), which says
+        // nothing about the coupon.
+        checked: Boolean(errors),
+        reason: Object.values(errors ?? {})[0],
+      };
     }
   }
 
@@ -66,7 +76,7 @@ export default async function CartOrderPage({
           countries={countries?.data.data.items ?? []}
           pickupLocations={pickupLocations?.data.data.items ?? []}
           coupon={coupon}
-          rejectedCouponCode={couponRejected ? requestedCode : null}
+          rejectedCoupon={rejectedCoupon}
         />
       </div>
     </main>

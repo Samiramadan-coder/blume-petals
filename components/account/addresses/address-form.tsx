@@ -68,6 +68,7 @@ export default function AddressForm({
 }) {
   const t = useTranslations("Account.Address");
   const tFields = useTranslations("Fields");
+  const tCommon = useTranslations("Common");
   const form = useRef<HTMLFormElement>(null);
   const [open, setOpen] = useState(false);
   const [cities, setCities] = useState<City[]>([]);
@@ -110,9 +111,22 @@ export default function AddressForm({
       return;
     }
 
-    if (result.errors) {
-      Object.entries(result.errors).forEach(([field, message]) => {
+    const fieldErrors = Object.entries(result.errors ?? {});
+
+    if (fieldErrors.length > 0) {
+      fieldErrors.forEach(([field, message]) => {
         if (!message) return;
+
+        // Only inputs show their error; the map and unknown fields have none.
+        if (
+          field === "latitude" ||
+          field === "longitude" ||
+          !(field in getFormValues())
+        ) {
+          toast.error(message);
+          return;
+        }
+
         setError(field as keyof AddressFormBody, {
           type: "server",
           message,
@@ -160,13 +174,15 @@ export default function AddressForm({
         if (!ignore) setCities(data.data.items);
       } catch (error) {
         console.error("Failed to fetch cities:", error);
+        // Without it the city list is just empty, with no explanation.
+        if (!ignore) toast.error(tCommon("CantLoadData"));
       }
     })();
 
     return () => {
       ignore = true;
     };
-  }, [open, watchCountryId, hasCities]);
+  }, [open, watchCountryId, hasCities, tCommon]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -176,7 +192,6 @@ export default function AddressForm({
         ) : (
           <Button
             variant="outline"
-            aria-label="Add New Address"
             className={cn(
               "cursor-pointer border border-primary text-primary hover:text-primary font-semibold h-10 w-45",
               buttonClassName,
@@ -382,7 +397,7 @@ export default function AddressForm({
             className="w-full h-11 cursor-pointer"
             onClick={() => form.current?.requestSubmit()}
             disabled={isSubmitting}
-            aria-label="Save Address"
+            aria-label={t("SaveAddress")}
           >
             {isSubmitting ? (
               <Spinner />

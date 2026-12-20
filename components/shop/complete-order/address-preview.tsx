@@ -56,9 +56,16 @@ export default function AddresssPreview({
                     <FieldTitle>
                       <span className="text-foreground">{t("Address")}: </span>
                       <span className="underline italic text-muted-foreground font-bold">
-                        {address.city.name}, {address.country.name},{" "}
-                        {address.area}, {address.street}, {address.building},{" "}
-                        {address.apartment}
+                        {[
+                          address.city?.name,
+                          address.country?.name,
+                          address.area,
+                          address.street,
+                          address.building,
+                          address.apartment,
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}
                       </span>
                     </FieldTitle>
                     <FieldDescription>
@@ -66,7 +73,7 @@ export default function AddresssPreview({
                         {t("DeliveryFee")}:{" "}
                       </span>
                       <span className="underline italic text-muted-foreground font-bold">
-                        {address.city.delivery_fee} {t("AED")}
+                        {address.city?.delivery_fee} {t("AED")}
                       </span>
                     </FieldDescription>
                   </FieldContent>

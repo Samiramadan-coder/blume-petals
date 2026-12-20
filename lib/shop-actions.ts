@@ -168,6 +168,9 @@ export async function completePaymentAction(
     }>(`/api/v1/orders/${orderId}/pay`);
 
     updateTag("orders");
+
+    if (!data.data.payment_url) return { success: false };
+
     return { success: true, paymentUrl: data.data.payment_url };
   } catch (error) {
     unstable_rethrow(error);

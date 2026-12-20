@@ -1,5 +1,5 @@
 import { toast } from "sonner";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MoveRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { CartItem } from "@/types/products";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent } from "@/components/ui/card";
+import type { RejectedCoupon } from "@/components/shop/complete-order";
 import { checkoutOrderAction, completePaymentAction } from "@/lib/shop-actions";
 
 export default function OrderFinalDetails({
@@ -19,9 +20,10 @@ export default function OrderFinalDetails({
   deliveryMethod,
   showButton,
   couponCode,
-  rejectedCouponCode,
+  rejectedCoupon,
   addressId,
   pickupLocationId,
+  onOrderPlaced,
   note,
 }: {
   items: CartItem[];
@@ -32,9 +34,10 @@ export default function OrderFinalDetails({
   deliveryMethod: "delivery" | "pickup";
   showButton: boolean;
   couponCode: string | null;
-  rejectedCouponCode: string | null;
+  rejectedCoupon: RejectedCoupon | null;
   addressId: string | null;
   pickupLocationId: string | null;
+  onOrderPlaced: () => void;
   note: string;
 }) {
   const router = useRouter();
@@ -46,6 +49,19 @@ export default function OrderFinalDetails({
   // `pending` only disables the buttons on the next render; this blocks a
   // second click that lands before it.
   const submitting = useRef(false);
+
+  // The browser's back button can restore this page from memory exactly as it
+  // was left for the payment page, i.e. with its buttons still disabled.
+  useEffect(() => {
+    function handlePageShow(event: PageTransitionEvent) {
+      if (!event.persisted) return;
+      submitting.current = false;
+      setPending(null);
+    }
+
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, []);
 
   function buildOrderData(paymentMethod?: "cod") {
     const formData: { [key: string]: string } = {
@@ -90,6 +106,7 @@ export default function OrderFinalDetails({
 
         orderId = result.orderId;
         setUnpaidOrderId(orderId);
+        onOrderPlaced();
       }
 
       const paymentResult = await completePaymentAction(orderId);
@@ -118,6 +135,7 @@ export default function OrderFinalDetails({
       const result = await checkoutOrderAction(buildOrderData("cod"));
 
       if (result.success) {
+        onOrderPlaced();
         toast.success(t("OrderPlacedSuccessfully"));
         // Stay disabled until the orders page replaces this one.
         router.push("/account/orders");
@@ -146,7 +164,7 @@ export default function OrderFinalDetails({
                 className="flex items-center justify-between gap-4 text-muted-foreground"
               >
                 <span>
-                  {item.product.name} x{item.qty}
+                  {item.product?.name} x{item.qty}
                 </span>
                 <span className="shrink-0">
                   {t("AED")} {item.line_total}
@@ -173,9 +191,15 @@ export default function OrderFinalDetails({
             </div>
           ) : null}
 
-          {rejectedCouponCode ? (
+          {rejectedCoupon ? (
             <p role="status" className="text-sm text-destructive">
-              {t("CouponNoLongerValid", { code: rejectedCouponCode })}
+              {rejectedCoupon.reason ??
+                t(
+                  rejectedCoupon.checked
+                    ? "CouponNoLongerValid"
+                    : "CouponNotChecked",
+                  { code: rejectedCoupon.code },
+                )}
             </p>
           ) : null}
 
