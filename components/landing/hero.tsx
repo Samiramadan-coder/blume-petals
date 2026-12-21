@@ -1,25 +1,27 @@
-import Image from "next/image";
+import ApiImage from "@/components/reusable/api-image";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { Link } from "@/i18n/navigation";
 import MainButton from "../ui/main-button";
 import * as motion from "motion/react-client";
-import { HomePageSections } from "@/types/home-page";
+import type { HomePageSections, SiteStats } from "@/types/home-page";
 import { getLocale, getTranslations } from "next-intl/server";
 import { heroContainerVariants, heroItemVariants } from "@/lib/motion";
 
 export default async function Hero({
   section,
+  stats,
 }: {
-  section: HomePageSections["hero"];
+  section?: HomePageSections["hero"];
+  stats: SiteStats | null;
 }) {
   const locale = await getLocale();
   const t = await getTranslations("LandingHero");
 
   return (
     <section className="relative isolate min-h-svh overflow-hidden">
-      <Image
-        src={section.image ?? "/images/home/hero/bouquet-of-rose.webp"}
+      <ApiImage
+        src={section?.image ?? "/images/home/hero/bouquet-of-rose.webp"}
         alt=""
         fill
         preload
@@ -43,7 +45,7 @@ export default async function Hero({
             variants={heroItemVariants}
             className="mb-5 text-xs font-semibold uppercase tracking-[0.25rem] text-primary"
           >
-            {section.subtitle ?? t("Eyebrow")}
+            {section?.subtitle ?? t("Eyebrow")}
           </motion.p>
 
           <h1
@@ -54,14 +56,14 @@ export default async function Hero({
               },
             )}
           >
-            {section.title ?? t("Title")}
+            {section?.title ?? t("Title")}
           </h1>
 
           <motion.p
             variants={heroItemVariants}
             className="mb-8 max-w-105 text-base leading-relaxed text-white/82 md:text-lg"
           >
-            {section.description ?? t("Description")}
+            {section?.description ?? t("Description")}
           </motion.p>
 
           <motion.div
@@ -79,12 +81,17 @@ export default async function Hero({
             </Button>
           </motion.div>
 
-          <motion.p
-            variants={heroItemVariants}
-            className="text-xs text-white/65"
-          >
-            {t("Stats")}
-          </motion.p>
+          {stats && stats.bouquets_designed > 0 && (
+            <motion.p
+              variants={heroItemVariants}
+              className="text-xs text-white/65"
+            >
+              {t("Stats", {
+                bouquets: stats.bouquets_designed.toLocaleString("en-US"),
+                rating: stats.average_rating,
+              })}
+            </motion.p>
+          )}
         </motion.div>
       </div>
     </section>

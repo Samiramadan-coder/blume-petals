@@ -80,10 +80,11 @@ export const orderStatuses = (t: T) => [
     value: "all",
     label: t("All"),
   },
-  // {
-  //   value: "pending",
-  //   label: t("Pending"),
-  // },
+  {
+    // Card orders awaiting payment.
+    value: "pending",
+    label: t("Pending"),
+  },
   {
     value: "processing",
     label: t("Processing"),
@@ -91,6 +92,10 @@ export const orderStatuses = (t: T) => [
   {
     value: "shipped",
     label: t("Shipped"),
+  },
+  {
+    value: "pickup",
+    label: t("ReadyForPickup"),
   },
   {
     value: "delivered",

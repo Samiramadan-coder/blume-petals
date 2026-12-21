@@ -1,14 +1,41 @@
 import Image from "next/image";
+import { Suspense } from "react";
 import { Badge } from "../ui/badge";
 import { reveal } from "@/lib/motion";
+import { optional } from "@/lib/optional";
+import { getPublic } from "@/lib/public-api";
+import { discountPercent } from "@/lib/utils";
+import type { Product } from "@/types/products";
 import { Countdown } from "./count-down";
 import MainButton from "../ui/main-button";
 import LandingTitle from "./landing-title";
 import * as motion from "motion/react-client";
 import { getTranslations } from "next-intl/server";
 
-export default async function TodayExclusiveOffers() {
-  const t = await getTranslations("LandingTodayExclusiveOffers");
+async function Offers() {
+  const [t, response] = await Promise.all([
+    getTranslations("LandingTodayExclusiveOffers"),
+    optional(
+      getPublic<{ data: { items: Product[] } }>("/api/v1/products", {
+        params: { is_on_sale: 1, made_to_order: 0, per_page: 50 },
+      }),
+    ),
+  ]);
+
+  // The highest discount among the products that are really on sale; with none,
+  // the section is not shown.
+  const percent = Math.max(
+    0,
+    ...(response?.data.data.items ?? []).flatMap((product) =>
+      product.variants.map((variant) =>
+        discountPercent(variant.price, variant.compare_at_price),
+      ),
+    ),
+  );
+
+  if (percent === 0) {
+    return null;
+  }
 
   function getTomorrowEndDate() {
     const date = new Date();
@@ -39,7 +66,7 @@ export default async function TodayExclusiveOffers() {
               variant="ghost"
               className="mb-4 bg-[#ed8074] px-4 py-1.5 text-xs font-bold uppercase text-white"
             >
-              {t("Badge")}
+              {t("Badge", { percent })}
             </Badge>
 
             <LandingTitle className="ltr:max-w-105 text-white">
@@ -67,5 +94,13 @@ export default async function TodayExclusiveOffers() {
         </div>
       </div>
     </section>
+  );
+}
+
+export default function TodayExclusiveOffers() {
+  return (
+    <Suspense fallback={<div className="min-h-110 bg-black" />}>
+      <Offers />
+    </Suspense>
   );
 }

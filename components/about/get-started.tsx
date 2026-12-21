@@ -13,11 +13,20 @@ import AboutSubtitle from "./about-subtitle";
 import * as motion from "motion/react-client";
 import { getTranslations } from "next-intl/server";
 import { getSettings } from "@/lib/common-requestes";
+import { getContactLinks, type ContactLinkKey } from "@/lib/contact-links";
+
+const CONTACT_ICONS: Record<ContactLinkKey, typeof FaInstagram> = {
+  instagram: FaInstagram,
+  whatsapp: FaWhatsapp,
+  email: FaEnvelope,
+  phone: FaPhoneAlt,
+};
 
 export default async function GetStarted() {
   const t = await getTranslations("AboutGetStarted");
 
   const settingsData = await getSettings();
+  const contactLinks = getContactLinks(settingsData?.connect);
 
   return (
     <section className="overflow-hidden">
@@ -55,62 +64,38 @@ export default async function GetStarted() {
         </div>
       </div>
 
-      <div className="border-t border-border py-8">
-        <div className="container max-w-7xl">
-          <motion.div
-            {...reveal({ x: 10, amount: 0.4 })}
-            className="flex flex-col items-center justify-center gap-4 md:flex-row md:flex-wrap"
-          >
-            <p className="text-xs font-semibold uppercase tracking-widest text-foreground/35">
-              {t("ContactLabel")}
-            </p>
-
-            <Link
-              href={settingsData.connect.instagram_url}
-              className="group flex items-center gap-2"
+      {contactLinks.length > 0 && (
+        <div className="border-t border-border py-8">
+          <div className="container max-w-7xl">
+            <motion.div
+              {...reveal({ x: 10, amount: 0.4 })}
+              className="flex flex-col items-center justify-center gap-4 md:flex-row md:flex-wrap"
             >
-              <FaInstagram aria-hidden="true" className="text-primary" />
+              <p className="text-xs font-semibold uppercase tracking-widest text-foreground/35">
+                {t("ContactLabel")}
+              </p>
 
-              <span className="text-sm text-foreground/55 transition-colors group-hover:text-foreground">
-                {settingsData.connect.instagram}
-              </span>
-            </Link>
+              {contactLinks.map(({ key, href, label }) => {
+                const Icon = CONTACT_ICONS[key];
 
-            <Link
-              href={settingsData.connect.whatsapp_url}
-              className="group flex items-center gap-2"
-            >
-              <FaWhatsapp aria-hidden="true" className="text-primary" />
+                return (
+                  <Link
+                    key={key}
+                    href={href}
+                    className="group flex items-center gap-2"
+                  >
+                    <Icon aria-hidden="true" className="text-primary" />
 
-              <span className="text-sm text-foreground/55 transition-colors group-hover:text-foreground">
-                {settingsData.connect.whatsapp}
-              </span>
-            </Link>
-
-            <Link
-              href={settingsData.connect.email_url}
-              className="group flex items-center gap-2"
-            >
-              <FaEnvelope aria-hidden="true" className="text-primary" />
-
-              <span className="text-sm text-foreground/55 transition-colors group-hover:text-foreground">
-                {settingsData.connect.email}
-              </span>
-            </Link>
-
-            <Link
-              href={settingsData.connect.phone_url}
-              className="group flex items-center gap-2"
-            >
-              <FaPhoneAlt aria-hidden="true" className="text-primary" />
-
-              <span className="text-sm text-foreground/55 transition-colors group-hover:text-foreground">
-                {settingsData.connect.phone}
-              </span>
-            </Link>
-          </motion.div>
+                    <span className="text-sm text-foreground/55 transition-colors group-hover:text-foreground">
+                      {label}
+                    </span>
+                  </Link>
+                );
+              })}
+            </motion.div>
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

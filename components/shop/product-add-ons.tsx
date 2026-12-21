@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { cn } from "@/lib/utils";
-import { http } from "@/lib/http";
+import { optional } from "@/lib/optional";
+import { getPublic } from "@/lib/public-api";
 import { Product } from "@/types/products";
 import AddOnCard from "../shop/add-on-card";
 import { Pagination } from "@/types/shared";
@@ -13,25 +14,31 @@ import ProductsAddOnsSkeleton from "./skeleton/products-addons-skeleton";
 async function ProductAddOnsData({
   currentAddOnsPage,
 }: {
-  currentAddOnsPage: string;
+  currentAddOnsPage?: string;
 }) {
   const t = await getTranslations("Shop");
 
-  const { data, ok } = await http.get<{
-    data: {
-      items: Product[];
-      pagination: Pagination;
-    };
-  }>(`/api/v1/products?category_type=addon`, {
-    params: {
-      per_page: 3,
-      page: currentAddOnsPage || "1",
-    },
-  });
+  const tCommon = await getTranslations("Common");
 
-  if (!ok) {
-    throw new Error("Failed to fetch add-ons");
+  const response = await optional(
+    getPublic<{
+      data: {
+        items: Product[];
+        pagination: Pagination;
+      };
+    }>("/api/v1/products?category_type=addon", {
+      params: {
+        per_page: 3,
+        page: currentAddOnsPage ?? "1",
+      },
+    }),
+  );
+
+  if (!response) {
+    return <NoDataFounded label={tCommon("CantLoadData")} />;
   }
+
+  const { data } = response;
 
   return (
     <>
@@ -67,7 +74,7 @@ async function ProductAddOnsData({
 export default async function ProductAddOns({
   currentAddOnsPage,
 }: {
-  currentAddOnsPage: string;
+  currentAddOnsPage?: string;
 }) {
   const locale = await getLocale();
   const t = await getTranslations("Shop");

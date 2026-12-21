@@ -1,7 +1,7 @@
 "use client";
 
 import { toast } from "sonner";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
@@ -11,24 +11,63 @@ import { useTranslations } from "next-intl";
 import { Separator } from "../ui/separator";
 import { Card, CardContent } from "../ui/card";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useCart } from "@/providers/cart-provider";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { validateCouponCodeAction } from "@/lib/shop-actions";
-import { CouponFormValues, couponSchema, Summary } from "@/types/products";
+import {
+  Coupon,
+  CouponFormValues,
+  couponSchema,
+  Summary,
+} from "@/types/products";
 
 export default function ValidateCoupon({ summary }: { summary: Summary }) {
   const t = useTranslations("Shop");
   const tCommon = useTranslations("Common");
+  const { items } = useCart();
+  const hasOutOfStockItem = items.some((item) => !item.variant.in_stock);
+
   // Only a code the API accepted is carried to checkout; whatever is typed
   // in the input but not applied (or rejected) must not reach the order.
-  const [appliedCode, setAppliedCode] = useState<string | null>(null);
-  const [currentSummary, setCurrentSummary] = useState<
-    Summary & {
-      discount: string;
-    }
-  >({
-    ...summary,
-    discount: "",
-  });
+  // `cartKey` is the cart the discount was calculated for.
+  const cartKey = JSON.stringify(summary);
+  const [applied, setApplied] = useState<{
+    code: string;
+    coupon: Coupon;
+    cartKey: string;
+  } | null>(null);
+  const currentCoupon = applied?.cartKey === cartKey ? applied.coupon : null;
+  const total = currentCoupon?.total ?? summary.total;
+
+  // The cart changed after the coupon was applied: price it again, or drop it
+  // (and say why) if it no longer fits, e.g. below its minimum order.
+  useEffect(() => {
+    if (!applied || applied.cartKey === cartKey) return;
+
+    let ignore = false;
+    const { code } = applied;
+
+    validateCouponCodeAction(code)
+      .catch(() => ({ success: false as const, errors: undefined }))
+      .then((result) => {
+        if (ignore) return;
+
+        if (result.success) {
+          setApplied({ code, coupon: result.coupon, cartKey });
+          return;
+        }
+
+        setApplied(null);
+        toast.error(
+          Object.values(result.errors ?? {})[0] ??
+            t("CouponNoLongerValid", { code }),
+        );
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [applied, cartKey, t]);
 
   const {
     register,
@@ -54,37 +93,23 @@ export default function ValidateCoupon({ summary }: { summary: Summary }) {
     }
 
     if (result.success) {
-      setAppliedCode(result.coupon.code ?? data.coupon_code);
-      setCurrentSummary((prev) => ({
-        ...prev,
-        total: result.coupon.total,
-        discount: result.coupon.discount,
-        type: result.coupon.type,
-      }));
-      return;
-    }
-
-    if (result.errors) {
-      Object.entries(result.errors).forEach(([field, message]) => {
-        if (!message) return;
-        toast.error(message);
-        setError(field as keyof CouponFormValues, {
-          type: "server",
-          message,
-        });
+      setApplied({
+        code: result.coupon.code ?? data.coupon_code,
+        coupon: result.coupon,
+        cartKey,
       });
       return;
     }
 
-    toast.error(tCommon("ErrorHappened"));
+    // The API calls the field `code`, not `coupon_code`.
+    const message = Object.values(result.errors ?? {})[0];
+
+    if (message) setError("coupon_code", { type: "server", message });
+    toast.error(message ?? tCommon("ErrorHappened"));
   };
 
-  const checkoutQuery = appliedCode
-    ? {
-        coupon_code: appliedCode,
-        discount: currentSummary.discount,
-      }
-    : undefined;
+  // Only the code goes in the URL; checkout re-prices it with the API.
+  const checkoutQuery = applied ? { coupon_code: applied.code } : undefined;
 
   return (
     <>
@@ -122,29 +147,35 @@ export default function ValidateCoupon({ summary }: { summary: Summary }) {
           <div className="flex items-center justify-between text-base">
             <span className="text-muted-foreground">{t("Subtotal")}</span>
             <span className="font-semibold text-foreground">
-              {t("AED")} {currentSummary.subtotal}
+              {t("AED")} {summary.subtotal}
             </span>
           </div>
 
           {/* <div className="flex items-center justify-between">
             <span className="text-muted-foreground">{t("VatRate")}</span>
             <span className="font-semibold text-muted-foreground">
-              % {currentSummary.vat_rate}
+              % {summary.vat_rate}
             </span>
           </div> */}
 
           {/* <div className="flex items-center justify-between">
             <span className="text-muted-foreground">{t("VatTotal")}</span>
             <span className="font-semibold text-muted-foreground">
-              {t("AED")} {currentSummary.vat_total}
+              {t("AED")} {summary.vat_total}
             </span>
           </div> */}
 
-          {appliedCode && (
+          {applied && (
             <div className="flex bg-red-400 text-white p-2 rounded-md items-center text-base italic justify-between font-semibold animate-in fade-in duration-300 motion-reduce:animate-none">
               <span>{t("Discount")}</span>
               <span>
-                {t("AED")} {currentSummary.discount}
+                {currentCoupon ? (
+                  <>
+                    {t("AED")} {currentCoupon.discount}
+                  </>
+                ) : (
+                  <Spinner />
+                )}
               </span>
             </div>
           )}
@@ -154,7 +185,7 @@ export default function ValidateCoupon({ summary }: { summary: Summary }) {
           <div className="flex items-center justify-between gap-4">
             <span className="text-lg font-semibold">{t("Total")}</span>
             <span className="text-3xl font-semibold text-primary">
-              {t("AED")} {currentSummary.total}
+              {t("AED")} {total}
             </span>
           </div>
         </CardContent>
@@ -164,8 +195,17 @@ export default function ValidateCoupon({ summary }: { summary: Summary }) {
         asChild
         className="h-16 w-full rounded-full bg-primary text-lg font-semibold text-white hover:bg-primary hover:scale-105 motion-reduce:transition-none motion-reduce:hover:scale-100"
       >
-        <Link href={{ pathname: "/cart/order", query: checkoutQuery }}>
-          {t("ProceedToCheckout")} · {currentSummary.total}
+        <Link
+          href={{ pathname: "/cart/order", query: checkoutQuery }}
+          onClick={(event) => {
+            if (!hasOutOfStockItem) return;
+
+            // Say it here, not after the address and payment steps.
+            event.preventDefault();
+            toast.error(t("RemoveOutOfStockItems"), { id: "out-of-stock" });
+          }}
+        >
+          {t("ProceedToCheckout")} · {total}
         </Link>
       </Button>
     </>

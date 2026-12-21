@@ -9,6 +9,14 @@ export type BouquetBuilderFeature = {
   icon: string;
 };
 
+export type SiteStats = {
+  average_rating: string;
+  bouquets_designed: number;
+  emirates_delivered: number;
+  happy_customers: number;
+  reviews_count: number;
+};
+
 export type HomePageSections = {
   hero: {
     description: string | null;

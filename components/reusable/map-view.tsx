@@ -2,6 +2,7 @@
 
 import { Button } from "../ui/button";
 import { MapPin } from "lucide-react";
+import { useTranslations } from "next-intl";
 import LocationPicker from "./form/location-picker";
 import {
   Dialog,
@@ -17,6 +18,8 @@ export default function MapView({
   latitude: number;
   longitude: number;
 }) {
+  const tCommon = useTranslations("Common");
+
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -24,14 +27,14 @@ export default function MapView({
           size="icon"
           className=""
           variant="ghost"
-          aria-label="View Location on Map"
+          aria-label={tCommon("ViewOnMap")}
         >
           <MapPin />
         </Button>
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-2xl" showCloseButton={false}>
-        <DialogTitle className="sr-only">Location on Map</DialogTitle>
+        <DialogTitle className="sr-only">{tCommon("ViewOnMap")}</DialogTitle>
         <LocationPicker
           value={{
             latitude,

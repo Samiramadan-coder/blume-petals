@@ -1,5 +1,6 @@
-import Image from "next/image";
+import ApiImage from "@/components/reusable/api-image";
 import { Suspense } from "react";
+import { optional } from "@/lib/optional";
 import { Link } from "@/i18n/navigation";
 import LandingTitle from "./landing-title";
 import * as motion from "motion/react-client";
@@ -11,12 +12,23 @@ import { getCategories } from "@/lib/common-requestes";
 import { Card, CardContent } from "@/components/ui/card";
 import { alternateX, reveal, stagger } from "@/lib/motion";
 
+const SHOWN_CATEGORIES = 5;
+
 async function Categories() {
-  const data = await getCategories();
+  const tCommon = await getTranslations("Common");
+  const data = await optional(getCategories());
+
+  if (!data) {
+    return (
+      <li className="col-span-full text-sm text-foreground/70">
+        {tCommon("CantLoadData")}
+      </li>
+    );
+  }
 
   return (
     <>
-      {data.slice(0, 5).map((item, index) => (
+      {data.slice(0, SHOWN_CATEGORIES).map((item, index) => (
         <motion.li
           key={item.id}
           {...reveal({
@@ -32,7 +44,7 @@ async function Categories() {
           >
             <Card className="group relative overflow-hidden rounded-2xl border-0 bg-background p-0 shadow-[0_10px_30px_rgba(61,46,0,0.08)]">
               <CardContent className="relative min-h-81 p-0">
-                <Image
+                <ApiImage
                   src={item.banner_url}
                   alt=""
                   fill
@@ -59,7 +71,7 @@ async function Categories() {
 function CategoriesSkeleton() {
   return (
     <>
-      {Array.from({ length: 5 }).map((_, index) => (
+      {Array.from({ length: SHOWN_CATEGORIES }).map((_, index) => (
         <li key={index} aria-hidden="true">
           <Skeleton className="min-h-81 rounded-2xl" />
         </li>
@@ -71,16 +83,16 @@ function CategoriesSkeleton() {
 export default async function ShopByCategory({
   section,
 }: {
-  section: HomePageSections["categories"];
+  section?: HomePageSections["categories"];
 }) {
   const t = await getTranslations("LandingShopByCategory");
 
   return (
     <section className="container max-w-7xl">
       <div className="py-20">
-        <LandingSubtitle>{section.subtitle ?? t("Eyebrow")}</LandingSubtitle>
+        <LandingSubtitle>{section?.subtitle ?? t("Eyebrow")}</LandingSubtitle>
 
-        <LandingTitle>{section.title ?? t("Title")}</LandingTitle>
+        <LandingTitle>{section?.title ?? t("Title")}</LandingTitle>
 
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <Suspense fallback={<CategoriesSkeleton />}>

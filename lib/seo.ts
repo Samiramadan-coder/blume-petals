@@ -4,7 +4,7 @@ import { routing } from "@/i18n/routing";
 import { getPathname } from "@/i18n/navigation";
 
 const SITE_NAME = "Blúme Petals";
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://blumepetals.com";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://blumepetals.com";
 
 const OG_LOCALES: Record<(typeof routing.locales)[number], string> = {
   en: "en_AE",
@@ -20,8 +20,8 @@ type PageMetadataOptions = {
   absoluteTitle?: boolean;
   image: {
     url: string;
-    width: number;
-    height: number;
+    width?: number;
+    height?: number;
     alt: string;
   };
 };

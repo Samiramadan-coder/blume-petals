@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ApiImage from "@/components/reusable/api-image";
 import { Suspense } from "react";
 import { Card } from "../ui/card";
 import { Link } from "@/i18n/navigation";
@@ -41,7 +41,7 @@ async function Occasions() {
             <Card className="group overflow-hidden min-h-55 rounded-[28px] border-0 bg-[#f7f2e9] p-0">
               {/* Image */}
               <div className="relative aspect-video w-full overflow-hidden">
-                <Image
+                <ApiImage
                   src={item.banner_url}
                   alt={item.name}
                   fill
@@ -72,7 +72,7 @@ async function Occasions() {
 
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-[#9a8e84]">
-                      {item.products_count ?? 0} {t("designs")}
+                      {t("designs", { count: item.products_count ?? 0 })}
                     </span>
 
                     <Link

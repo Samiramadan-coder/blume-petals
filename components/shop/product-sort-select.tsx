@@ -9,13 +9,21 @@ import {
   SelectValue,
 } from "../ui/select";
 import { useTranslations } from "next-intl";
-import { parseAsString, useQueryStates } from "nuqs";
+import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
+
+const SORTS = [
+  "newest",
+  "best_selling",
+  "price_asc",
+  "price_desc",
+  "rating",
+] as const;
 
 export default function ProductSortSelect() {
   const t = useTranslations("Shop");
   const [query, setQuery] = useQueryStates(
     {
-      sort: parseAsString,
+      sort: parseAsStringLiteral(SORTS),
       page: parseAsString,
     },
     { history: "push", scroll: false, shallow: false },
@@ -27,14 +35,17 @@ export default function ProductSortSelect() {
     <Select
       value={sort}
       onValueChange={(value) => {
-        void setQuery({ sort: value, page: "1" });
+        void setQuery({
+          sort: SORTS.find((item) => item === value) ?? null,
+          page: "1",
+        });
       }}
     >
       <SelectTrigger
         aria-label={t("SortBy")}
         className="w-full max-w-48 border-border text-sm font-semibold py-5"
       >
-        <SelectValue placeholder={t("Filters")} />
+        <SelectValue placeholder={t("Featured")} />
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>

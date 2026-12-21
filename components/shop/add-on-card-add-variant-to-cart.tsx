@@ -28,7 +28,7 @@ export default function AddOnCardAddVariantToCart({
     setQuantity(Math.max(Math.floor(nextQuantity), 1));
   };
 
-  if (!item.variants[0].in_stock) {
+  if (!item.variants[0]?.in_stock) {
     return null;
   }
 
@@ -41,7 +41,7 @@ export default function AddOnCardAddVariantToCart({
           size="icon"
           disabled={quantity === 1}
           onClick={() => updateQuantity(quantity - 1)}
-          aria-label="Decrease quantity"
+          aria-label={t("DecreaseQuantity", { name: item.name })}
           className="h-full w-10 shrink-0 rounded-none text-primary hover:bg-primary/10 hover:text-primary disabled:opacity-30"
         >
           <Minus className="size-4" />
@@ -52,7 +52,7 @@ export default function AddOnCardAddVariantToCart({
           value={quantity}
           readOnly
           inputMode="numeric"
-          aria-label="Quantity"
+          aria-label={t("Quantity")}
           className="h-full w-11 rounded-none border-0 bg-transparent px-0 text-center text-sm font-semibold shadow-none focus-visible:ring-0"
         />
 
@@ -68,7 +68,7 @@ export default function AddOnCardAddVariantToCart({
 
             updateQuantity(quantity + 1);
           }}
-          aria-label="Increase quantity"
+          aria-label={t("IncreaseQuantity", { name: item.name })}
           className="h-full w-10 shrink-0 rounded-none text-primary hover:bg-primary/10 hover:text-primary"
         >
           <Plus className="size-4" />

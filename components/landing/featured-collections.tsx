@@ -1,5 +1,8 @@
 import { Suspense } from "react";
 import { http } from "@/lib/http";
+import { cookies } from "next/headers";
+import { optional } from "@/lib/optional";
+import { getPublic } from "@/lib/public-api";
 import CardItem from "../shop/card-item";
 import LandingTitle from "./landing-title";
 import * as motion from "motion/react-client";
@@ -10,20 +13,35 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { HomePageSections } from "@/types/home-page";
 import { alternateX, reveal, stagger } from "@/lib/motion";
 
-async function FeaturedProducts() {
-  const { data, ok } = await http.get<{
-    data: { items: Product[] };
-  }>("/api/v1/products?sort=rating&made_to_order=0", {
-    next: { revalidate: 180 },
-  });
+type ProductsResponse = { data: { items: Product[] } };
 
-  if (!ok) {
-    throw new Error("Failed to fetch featured collections");
+const PRODUCTS_PATH =
+  "/api/v1/products?sort=rating&made_to_order=0&per_page=4";
+
+async function FeaturedProducts() {
+  const tCommon = await getTranslations("Common");
+  const isLoggedIn = Boolean((await cookies()).get("token")?.value);
+
+  // The shared cached response cannot know what a visitor saved (`is_fav`), so
+  // signed-in visitors get their own; otherwise saved products show an empty
+  // heart.
+  const response = await optional(
+    isLoggedIn
+      ? http.get<ProductsResponse>(PRODUCTS_PATH)
+      : getPublic<ProductsResponse>(PRODUCTS_PATH, { revalidate: 180 }),
+  );
+
+  if (!response) {
+    return (
+      <p className="col-span-full text-sm text-foreground/70">
+        {tCommon("CantLoadData")}
+      </p>
+    );
   }
 
   return (
     <>
-      {data.data.items.slice(0, 4).map((item, index) => (
+      {response.data.data.items.map((item, index) => (
         <motion.div
           key={item.id}
           {...reveal({
@@ -66,16 +84,16 @@ function FeaturedProductsSkeleton() {
 export default async function FeaturedCollections({
   section,
 }: {
-  section: HomePageSections["our_selection"];
+  section?: HomePageSections["our_selection"];
 }) {
   const t = await getTranslations("LandingFeaturedCollections");
 
   return (
     <section className="container max-w-7xl">
       <div className="py-20">
-        <LandingSubtitle>{section.subtitle ?? t("Eyebrow")}</LandingSubtitle>
+        <LandingSubtitle>{section?.subtitle ?? t("Eyebrow")}</LandingSubtitle>
 
-        <LandingTitle>{section.title ?? t("Title")}</LandingTitle>
+        <LandingTitle>{section?.title ?? t("Title")}</LandingTitle>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Suspense fallback={<FeaturedProductsSkeleton />}>

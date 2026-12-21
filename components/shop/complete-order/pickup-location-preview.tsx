@@ -9,6 +9,8 @@ import { useTranslations } from "next-intl";
 import { PickupLocation } from "@/types/products";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import MapView from "@/components/reusable/map-view";
+import NoDataFounded from "@/components/reusable/no-data-founded";
+import { htmlToText } from "@/lib/utils";
 
 export default function PickupLocationsPreview({
   pickupLocations,
@@ -20,6 +22,7 @@ export default function PickupLocationsPreview({
   setSelectedPickupLocation: (value: string) => void;
 }) {
   const t = useTranslations("Shop");
+  const tCommon = useTranslations("Common");
 
   return (
     <div>
@@ -29,6 +32,9 @@ export default function PickupLocationsPreview({
       >
         {t("PickupLocation")}
       </h3>
+      {pickupLocations.length === 0 && (
+        <NoDataFounded label={tCommon("CantLoadData")} />
+      )}
       <RadioGroup
         value={selectedPickupLocation || undefined}
         onValueChange={setSelectedPickupLocation}
@@ -48,10 +54,9 @@ export default function PickupLocationsPreview({
                 </FieldTitle>
                 <FieldDescription className="flex items-center gap-1">
                   <span className="text-foreground">{t("Address")}: </span>
-                  <span
-                    className="underline italic text-muted-foreground font-bold"
-                    dangerouslySetInnerHTML={{ __html: location.address }}
-                  />
+                  <span className="underline italic text-muted-foreground font-bold">
+                    {htmlToText(location.address)}
+                  </span>
                   <MapView
                     latitude={+location.latitude}
                     longitude={+location.longitude}

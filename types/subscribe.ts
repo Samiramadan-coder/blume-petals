@@ -1,7 +1,10 @@
 import z from "zod";
 
-export const subscribeFormSchema = z.object({
-  email: z.email(),
-});
+export const subscribeFormSchema = (invalidEmailMessage: string) =>
+  z.object({
+    email: z.email(invalidEmailMessage),
+  });
 
-export type SubscribeFormValues = z.infer<typeof subscribeFormSchema>;
+export type SubscribeFormValues = z.infer<
+  ReturnType<typeof subscribeFormSchema>
+>;

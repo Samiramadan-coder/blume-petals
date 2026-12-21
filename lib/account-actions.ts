@@ -9,6 +9,7 @@ import {
   RatingFormData,
 } from "@/types/account";
 import { updateTag } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 
 /**
  * Save address and return serializable field errors for the client form.
@@ -36,6 +37,9 @@ export async function saveAddress(
 
     return { success: true };
   } catch (err) {
+    // A 401 redirects to logout; don't report it as a failed request.
+    unstable_rethrow(err);
+
     if (err instanceof ValidationError) {
       const errors = Object.fromEntries(
         Object.entries(err.errors).map(([field, messages]) => [

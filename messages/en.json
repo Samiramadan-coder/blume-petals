@@ -28,6 +28,7 @@
     "Previous": "Previous",
     "ErrorHappened": "An error occurred. Please try again.",
     "CantLoadData": "Unable to load data. Please try again later.",
+    "ViewOnMap": "View location on map",
     "TryAgain": "Try Again",
     "GoBack": "Go Back",
     "OtpSentEmail": "OTP has been sent to your email.",
@@ -110,7 +111,8 @@
       "LatitudeIsRequired": "Latitude is required",
       "LongitudeIsRequired": "Longitude is required",
       "CityIsRequired": "City is required",
-      "CityMinLength": "City must be at least 2 characters"
+      "CityMinLength": "City must be at least 2 characters",
+      "CreateAccountSuccess": "Account created successfully. Please login."
     },
     "Messages": {
       "CreateAccountSuccess": "Account created successfully. Please login.",
@@ -176,7 +178,7 @@
     "Description": "Choose your shape, pick every flower, and add the finishing touches.",
     "PrimaryCta": "Start Building",
     "SecondaryCta": "Browse Collections",
-    "Stats": "2,000+ bouquets designed · 4.9★ rating · same-day pickup"
+    "Stats": "{bouquets} bouquets designed · {rating}★ rating · same-day pickup"
   },
   "LandingShopByCategory": {
     "Eyebrow": "Browse our range",
@@ -201,13 +203,13 @@
       },
       "CraftAndDeliver": {
         "Title": "We Craft and Deliver",
-        "Description": "Our florists prepare your bouquet with care and deliver it fresh."
+        "Description": "Our florists prepare your bouquet with care and deliver it ready to enjoy."
       }
     }
   },
   "LandingBouquetBuilder": {
     "CardEyebrow": "Infinite combinations",
-    "CardTitle": "80+ Flowers",
+    "CardTitle": "{count} Flowers",
     "Eyebrow": "The bouquet builder",
     "Title": "Build Something <br /> Only You Could Design",
     "Description": "Our interactive builder puts every creative choice in your hands, from the very first stem to the final ribbon tie.",
@@ -219,7 +221,7 @@
       },
       "SelectStem": {
         "Title": "Select Every Stem",
-        "Description": "Mix and match from 80+ fresh flowers."
+        "Description": "Mix and match premium artificial flowers."
       },
       "PickWrapping": {
         "Title": "Pick Your Wrapping",
@@ -235,7 +237,9 @@
   "LandingShopTheMoment": {
     "occaasion": "Occasion",
     "shopNow": "Shop Now",
-    "designs": "Designs"
+    "designs": "{count, plural, one {{count} Design} other {{count} Designs}}",
+    "Eyebrow": "Shop the moment",
+    "Title": "Shop by Occasion"
   },
   "LandingFeaturedCollections": {
     "Eyebrow": "Our Selection",
@@ -303,7 +307,7 @@
     }
   },
   "LandingTodayExclusiveOffers": {
-    "Badge": "Flash Sale - Up to 30% Off",
+    "Badge": "Up to {percent}% Off",
     "Title": "Today's Exclusive Offers",
     "Description": "Select bouquets and preserved arrangements at special prices for today only.",
     "PrimaryCta": "Shop Sale",
@@ -334,6 +338,7 @@
     "Title": "Designed by Our Customers",
     "Description": "Every bouquet below was built using our Custom Bouquet Builder - no two are the same.",
     "CardCaption": "Built with our Bouquet Builder",
+    "AnonymousCustomer": "Blúme customer",
     "PrimaryCta": "Start Your Own"
   },
   "AboutHero": {
@@ -422,7 +427,8 @@
     "InvalidOTP": "Invalid OTP. Please try again.",
     "PasswordPlaceholder": "Password",
     "CreateOne": "Create one",
-    "OtpSentToPhone": "We Sent an OTP to your phone, please check your messages."
+    "OtpSentToPhone": "We Sent an OTP to your phone, please check your messages.",
+    "SignInError": "Failed to sign in. Please check your credentials and try again."
   },
   "Register": {
     "CreateAccountTitle": "Create Account",
@@ -523,7 +529,10 @@
       "DeleteAddressConfirmation": "Are you sure you want to delete this address? This action cannot be undone.",
       "AddressDeletedSuccess": "Address deleted successfully.",
       "AddressDeletedError": "Failed to delete address. Please try again.",
-      "DeliveryFee": "Delivery Fee:"
+      "DeliveryFee": "Delivery Fee:",
+      "Errors": {
+        "CountriesFetchFailed": "Failed to load countries. Please try again later."
+      }
     },
     "Orders": {
       "Title": "My Orders",
@@ -548,11 +557,13 @@
       "Pending": "Pending",
       "Processing": "Processing",
       "Shipped": "Shipped",
+      "ReadyForPickup": "Ready for Pickup",
       "Delivered": "Delivered",
       "Cancelled": "Cancelled",
       "PaymentCompletedSuccessfully": "Payment completed successfully.",
       "PaymentFailed": "Payment failed. Please try again.",
-      "EmptyState": "You have no orders yet."
+      "EmptyState": "You have no orders yet.",
+      "RatingIsRequired": "Rating is required"
     },
     "Designs": {
       "Title": "My Designs",
@@ -589,7 +600,15 @@
   "Shop": {
     "Title": "Shop Our Collection",
     "Description": "Discover our premium artificial flowers for every occasion",
-    "Products": "Products",
+    "ProductsCount": "{count, plural, one {{count} Product} other {{count} Products}}",
+    "ViewProduct": "View {name} details",
+    "AddToWishlistAria": "Add {name} to wishlist",
+    "AddToCartAria": "Add {name} to cart",
+    "Quantity": "Quantity",
+    "ViewImage": "View image {number}",
+    "ImageGallery": "Product images",
+    "PreviousImage": "Previous image",
+    "NextImage": "Next image",
     "AED": "AED",
     "AddToCart": "Add to Cart",
     "New": "New",
@@ -603,7 +622,6 @@
     "XLarge": "X-Large",
     "Min": "Min",
     "Max": "Max",
-    "Filters": "Featured",
     "FilterProducts": "Filter products",
     "SortBy": "Sort by",
     "MinPrice": "Minimum price",
@@ -663,9 +681,12 @@
     "OrderCancellationFailed": "Failed to cancel the order. Please try again.",
     "VatRate": "VAT Rate",
     "VatTotal": "VAT Total",
+    "CouponNoLongerValid": "The coupon \"{code}\" isn't valid and was not applied.",
+    "CouponNotChecked": "The coupon \"{code}\" couldn't be checked and was not applied. Refresh the page to try again.",
     "CouponCodeRequired": "Coupon code is required",
     "Discount": "Discount",
     "OutOfStock": "Out of Stock",
+    "RemoveOutOfStockItems": "Some items in your cart are out of stock. Remove them to continue.",
     "MaximumQuantityReached": "Maximum quantity reached for this product. You cannot add more to the cart.",
     "UpdateQuantitySuccess": "Quantity updated successfully.",
     "UpdateQuantityError": "Failed to update quantity. Please try again.",
@@ -694,7 +715,8 @@
     "RemoveFromCart": "Remove {name} from cart",
     "RemoveFromCartTitle": "Remove item",
     "RemoveFromCartConfirmation": "Are you sure you want to remove this item from your cart?",
-    "PromoCode": "Promo code"
+    "PromoCode": "Promo code",
+    "ShippingMethods": "Shipping Methods"
   },
   "Notifications": {
     "Title": "Notifications",
@@ -731,12 +753,14 @@
       "Email": {
         "Label": "Email",
         "Placeholder": "Enter your email",
-        "Invalid": "Please enter a valid email address"
+        "Invalid": "Please enter a valid email address",
+        "Required": "Email is required"
       },
       "Phone": {
         "Label": "Phone Number",
         "Placeholder": "Enter your phone number",
-        "Invalid": "Please enter a valid phone number"
+        "Invalid": "Please enter a valid phone number",
+        "Required": "Phone number is required"
       },
       "Message": {
         "Label": "Message",
@@ -784,7 +808,9 @@
       "FlowerUnavailable": "One of your selected flowers is no longer available. Go back and update your selection.",
       "InvalidImage": "One of the selected images could not be loaded. Please try again.",
       "TooManyFlowers": "A preview supports up to 9 different flower types. Remove a flower type and try again.",
-      "Failed": "We couldn't generate your bouquet. Please try again."
+      "Failed": "We couldn't generate your bouquet. Please try again.",
+      "LoginRequired": "Please sign in to generate a bouquet preview.",
+      "DailyLimit": "You've reached today's limit for bouquet previews. Please try again tomorrow."
     },
     "AIGenerate": "AI generated preview. The final arrangement may vary slightly.",
     "SaveDesign": "Save Design",
@@ -795,7 +821,8 @@
       "Build": "Add Flowers",
       "Accessories": "Accessories",
       "Preview": "Preview"
-    }
+    },
+    "NoAvailableFlowersToAutoFill": "No available flowers to auto-fill."
   },
   "NotFound": {
     "Eyebrow": "Page not found",
@@ -803,5 +830,110 @@
     "Description": "The page you are looking for may have been moved, renamed, or is no longer available. Let's get you back to something beautiful.",
     "BackHome": "Back to Home",
     "BrowseShop": "Browse the Shop"
+  },
+  "Errors": {
+    "Actions": {
+      "Home": "Back to Home",
+      "Shop": "Browse the Shop",
+      "Cart": "Back to Cart",
+      "Orders": "Back to Orders",
+      "Login": "Back to Sign In"
+    },
+    "General": {
+      "Title": "Something went wrong",
+      "Description": "We couldn't load this page. Please try again in a moment."
+    },
+    "Home": {
+      "Title": "We couldn't load the home page",
+      "Description": "Something went wrong on our side. Try again, or go straight to the shop."
+    },
+    "About": {
+      "Title": "We couldn't load our story",
+      "Description": "The About page is not available right now. Please try again."
+    },
+    "Contact": {
+      "Title": "We couldn't load the contact page",
+      "Description": "Our contact details are not available right now. Please try again."
+    },
+    "Occasions": {
+      "Title": "We couldn't load the occasions",
+      "Description": "Try again, or browse all our bouquets in the shop."
+    },
+    "Privacy": {
+      "Title": "We couldn't load the privacy policy",
+      "Description": "The privacy policy is not available right now. Please try again."
+    },
+    "Terms": {
+      "Title": "We couldn't load the terms",
+      "Description": "The terms and conditions are not available right now. Please try again."
+    },
+    "Shop": {
+      "Title": "We couldn't load the shop",
+      "Description": "The products are not available right now. Please try again."
+    },
+    "Product": {
+      "Title": "We couldn't load this product",
+      "Description": "Try again, or browse the rest of our products."
+    },
+    "Notifications": {
+      "Title": "We couldn't load your notifications",
+      "Description": "Please try again in a moment."
+    },
+    "Cart": {
+      "Title": "We couldn't load your cart",
+      "Description": "Try again in a moment, or keep browsing the shop."
+    },
+    "Checkout": {
+      "Title": "We couldn't load the checkout",
+      "Description": "Try again, or go back to your cart."
+    },
+    "Wishlist": {
+      "Title": "We couldn't load your wishlist",
+      "Description": "Please try again in a moment."
+    },
+    "Builder": {
+      "Title": "We couldn't open the bouquet builder",
+      "Description": "The flowers and templates are not available right now. Please try again."
+    },
+    "Account": {
+      "Title": "We couldn't load your account",
+      "Description": "Please try again in a moment."
+    },
+    "Profile": {
+      "Title": "We couldn't load your profile",
+      "Description": "Please try again in a moment."
+    },
+    "Addresses": {
+      "Title": "We couldn't load your addresses",
+      "Description": "Please try again in a moment."
+    },
+    "Designs": {
+      "Title": "We couldn't load your designs",
+      "Description": "Please try again in a moment."
+    },
+    "Orders": {
+      "Title": "We couldn't load your orders",
+      "Description": "Please try again in a moment."
+    },
+    "Order": {
+      "Title": "We couldn't load this order",
+      "Description": "Try again, or go back to your orders."
+    },
+    "Login": {
+      "Title": "We couldn't open the sign-in page",
+      "Description": "Please try again in a moment."
+    },
+    "Register": {
+      "Title": "We couldn't open the sign-up page",
+      "Description": "Please try again in a moment."
+    },
+    "ForgotPassword": {
+      "Title": "We couldn't open the password recovery page",
+      "Description": "Try again, or go back to sign in."
+    },
+    "ResetPassword": {
+      "Title": "We couldn't open the password reset page",
+      "Description": "Try again, or go back to sign in."
+    }
   }
 }

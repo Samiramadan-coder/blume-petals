@@ -1,5 +1,6 @@
-import Image from "next/image";
+import ApiImage from "@/components/reusable/api-image";
 import { cn } from "@/lib/utils";
+import { steps } from "@/constants/home-page";
 import MainButton from "../ui/main-button";
 import LandingTitle from "./landing-title";
 import * as motion from "motion/react-client";
@@ -12,25 +13,32 @@ import { getLocale, getTranslations } from "next-intl/server";
 export default async function HowItWorks({
   section,
 }: {
-  section: HomePageSections["how_it_works"];
+  section?: HomePageSections["how_it_works"];
 }) {
   const t = await getTranslations("LandingHowItWorks");
   const locale = await getLocale();
+  const items =
+    section?.items ??
+    steps.map(({ key, image }) => ({
+      image,
+      title: t(`Steps.${key}.Title`),
+      description: t(`Steps.${key}.Description`),
+    }));
 
   return (
     <section className="bg-border">
       <div className="container max-w-7xl">
         <div className="py-20">
           <LandingSubtitle className="text-center">
-            {section.subtitle ?? t("Eyebrow")}
+            {section?.subtitle ?? t("Eyebrow")}
           </LandingSubtitle>
 
           <LandingTitle className="mx-auto ltr:max-w-112.5 text-center">
-            {section.title ?? t("Title")}
+            {section?.title ?? t("Title")}
           </LandingTitle>
 
           <ol className="grid gap-8 md:grid-cols-2 xl:grid-cols-4">
-            {section.items.map((step, index) => (
+            {items.map((step, index) => (
               <motion.li
                 key={index}
                 {...reveal({
@@ -43,8 +51,8 @@ export default async function HowItWorks({
                 <Card className="group border-transparent bg-transparent py-0 shadow-none">
                   <CardContent className="p-0">
                     <div className="relative overflow-hidden rounded-[24px]">
-                      <Image
-                        src={step.image ?? ""}
+                      <ApiImage
+                        src={step.image ?? steps[index % steps.length].image}
                         alt=""
                         width={500}
                         height={500}

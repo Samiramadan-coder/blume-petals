@@ -1,6 +1,8 @@
+// Server-only: reads GEMINI_API_KEY. Called from app/api/builder/generate/route.ts;
+// never import this from a client component.
 import { GoogleGenAI } from "@google/genai";
 import type { Flower } from "@/types/products";
-import type { BuilderFormData } from "@/types/builder-page";
+import { BouquetGenerationError } from "@/lib/bouquet-generation-errors";
 
 // const MODEL = "gemini-3-pro-image";
 
@@ -11,25 +13,10 @@ const MAX_FLORAL_ITEMS = 9;
 
 const IMAGE_CHECK_TIMEOUT = 15000;
 
-export type BouquetGenerationErrorCode =
-  | "missing_api_key"
-  | "missing_container"
-  | "no_flowers"
-  | "flower_unavailable"
-  | "invalid_image"
-  | "too_many_flowers"
-  | "no_image_returned"
-  | "request_failed";
-
-export class BouquetGenerationError extends Error {
-  code: BouquetGenerationErrorCode;
-
-  constructor(code: BouquetGenerationErrorCode, message: string) {
-    super(message);
-    this.name = "BouquetGenerationError";
-    this.code = code;
-  }
-}
+export type BouquetSelection = {
+  containerUrl: string | null | undefined;
+  slots: { variant_id: number; qty: number }[];
+};
 
 export type BouquetAssets = {
   containerUrl: string;
@@ -65,43 +52,43 @@ function isRemoteImageUrl(url: string): boolean {
   }
 }
 
-// Make sure the URL really resolves to an image before paying for a generation
-function assertImageLoads(url: string): Promise<void> {
-  if (typeof Image === "undefined") return Promise.resolve();
+// Make sure the URL really resolves before paying for a generation.
+// The URLs come from our own catalog API, never from the request body.
+async function assertImageLoads(url: string): Promise<void> {
+  const fail = () =>
+    new BouquetGenerationError(
+      "invalid_image",
+      `Image could not be loaded: ${url}`,
+    );
 
-  return new Promise((resolve, reject) => {
-    const image = new Image();
+  const check = (method: "HEAD" | "GET") =>
+    fetch(url, {
+      method,
+      cache: "no-store",
+      signal: AbortSignal.timeout(IMAGE_CHECK_TIMEOUT),
+    });
 
-    const fail = () =>
-      reject(
-        new BouquetGenerationError(
-          "invalid_image",
-          `Image could not be loaded: ${url}`,
-        ),
-      );
+  try {
+    let response = await check("HEAD");
 
-    const timeout = setTimeout(fail, IMAGE_CHECK_TIMEOUT);
+    // Some storage hosts do not answer HEAD
+    if (response.status === 405 || response.status === 501) {
+      response = await check("GET");
+      response.body?.cancel().catch(() => {});
+    }
 
-    image.onload = () => {
-      clearTimeout(timeout);
-      resolve();
-    };
-
-    image.onerror = () => {
-      clearTimeout(timeout);
-      fail();
-    };
-
-    image.src = url;
-  });
+    if (!response.ok) throw fail();
+  } catch (error) {
+    throw error instanceof BouquetGenerationError ? error : fail();
+  }
 }
 
 /* Resolve the current selection against the catalog and keep only what Gemini needs */
 export function resolveBouquetAssets(
-  formData: BuilderFormData,
+  selection: BouquetSelection,
   catalog: Flower[],
 ): BouquetAssets {
-  const containerUrl = formData.template_url?.trim();
+  const containerUrl = selection.containerUrl?.trim();
 
   if (!containerUrl) {
     throw new BouquetGenerationError(
@@ -120,7 +107,7 @@ export function resolveBouquetAssets(
   // One entry per image, so the same asset is never sent twice
   const items = new Map<string, number>();
 
-  for (const slot of formData.slots) {
+  for (const slot of selection.slots) {
     if (!(slot.qty > 0)) continue;
 
     const flower = catalog.find((flower) => flower.id === slot.variant_id);
@@ -265,26 +252,32 @@ FINAL CHECK - apply before producing the image
   ];
 }
 
-export async function generateBouquet(
-  formData: BuilderFormData,
+/* The free checks: resolve the selection and make sure every image loads */
+export async function prepareBouquet(
+  selection: BouquetSelection,
   catalog: Flower[],
-) {
-  const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
-
-  if (!apiKey) {
-    throw new BouquetGenerationError(
-      "missing_api_key",
-      "NEXT_PUBLIC_GEMINI_API_KEY is missing",
-    );
-  }
-
-  const assets = resolveBouquetAssets(formData, catalog);
+): Promise<BouquetAssets> {
+  const assets = resolveBouquetAssets(selection, catalog);
 
   await Promise.all(
     [assets.containerUrl, ...assets.items.map((item) => item.imageUrl)].map(
       assertImageLoads,
     ),
   );
+
+  return assets;
+}
+
+/* The paid call. Takes the assets returned by prepareBouquet. */
+export async function generateBouquet(assets: BouquetAssets) {
+  const apiKey = process.env.GEMINI_API_KEY;
+
+  if (!apiKey) {
+    throw new BouquetGenerationError(
+      "missing_api_key",
+      "GEMINI_API_KEY is missing",
+    );
+  }
 
   const ai = new GoogleGenAI({
     apiKey,

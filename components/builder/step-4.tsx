@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { toast } from "sonner";
 import { T } from "@/constants/shared";
-import { Flower } from "@/types/products";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { saveDesign } from "@/lib/custom-builder";
@@ -13,13 +12,55 @@ import { ImageIcon, Loader2, Sparkles } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { UseFormGetValues, UseFormSetValue } from "react-hook-form";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { BouquetGenerationError, generateBouquet } from "@/lib/generateBouquet";
+import {
+  BouquetGenerationError,
+  type BouquetGenerationErrorCode,
+} from "@/lib/bouquet-generation-errors";
+
+// Gemini runs on the server (app/api/builder/generate/route.ts) so its key
+// never reaches the browser. Only ids are sent; the server looks up the images.
+async function requestBouquet(
+  data: BuilderFormData,
+): Promise<{ imageUrl: string }> {
+  let response: Response;
+
+  try {
+    response = await fetch("/api/builder/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        template_id: data.template_id,
+        slots: data.slots.map(({ variant_id, qty }) => ({ variant_id, qty })),
+      }),
+    });
+  } catch {
+    throw new BouquetGenerationError("request_failed", "Network error");
+  }
+
+  const result = (await response.json().catch(() => null)) as {
+    imageUrl?: string;
+    code?: BouquetGenerationErrorCode;
+  } | null;
+
+  if (!response.ok || !result?.imageUrl) {
+    throw new BouquetGenerationError(
+      result?.code ?? "request_failed",
+      `Bouquet generation failed with status ${response.status}`,
+    );
+  }
+
+  return { imageUrl: result.imageUrl };
+}
 
 // Translate a generation failure into a message the customer can act on
 function getGenerationErrorMessage(error: unknown, t: T): string {
   const code = error instanceof BouquetGenerationError ? error.code : null;
 
   switch (code) {
+    case "unauthorized":
+      return t("GenerationErrors.LoginRequired");
+    case "rate_limited":
+      return t("GenerationErrors.DailyLimit");
     case "no_flowers":
       return t("GenerationErrors.NoFlowers");
     case "flower_unavailable":
@@ -36,12 +77,10 @@ function getGenerationErrorMessage(error: unknown, t: T): string {
 
 export default function Step4({
   image,
-  flowers,
   getValues,
   setValue,
 }: {
   image: string | null;
-  flowers: Flower[];
   getValues: UseFormGetValues<BuilderFormData>;
   setValue: UseFormSetValue<BuilderFormData>;
 }) {
@@ -70,7 +109,7 @@ export default function Step4({
       setIsGenerating(true);
       setGenerationError(null);
 
-      const result = await generateBouquet(getValues(), flowers);
+      const result = await requestBouquet(getValues());
 
       if (!isMounted.current) return;
 

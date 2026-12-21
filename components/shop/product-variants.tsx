@@ -1,7 +1,7 @@
 "use client";
 
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { cn, discountPercent, htmlToText } from "@/lib/utils";
 import { useState } from "react";
 import { Input } from "../ui/input";
 import { Rating } from "../ui/rating";
@@ -26,9 +26,19 @@ export default function ProductVariants({
   const t = useTranslations("Shop");
   const [quantity, setQuantity] = useState(1);
   const [messageText, setMessageText] = useState("");
-  const [activeVariant, setActiveVariant] = useState(
-    productDetails.variants[0],
+  // The id, not the variant itself, so a refresh brings in its new price and
+  // stock. Starts on the first size that can be bought.
+  const [activeVariantId, setActiveVariantId] = useState(
+    () =>
+      (
+        productDetails.variants.find((variant) => variant.in_stock) ??
+        productDetails.variants[0]
+      )?.id,
   );
+  const activeVariant =
+    productDetails.variants.find((variant) => variant.id === activeVariantId) ??
+    productDetails.variants[0];
+  const deliveryText = htmlToText(productDetails.eta_text);
 
   const updateQuantity = (nextQuantity: number) => {
     if (!Number.isFinite(nextQuantity)) {
@@ -58,29 +68,33 @@ export default function ProductVariants({
       </div>
 
       <p className="text-2xl md:text-4xl font-bold text-primary">
-        {t("AED")} {activeVariant.price}
-        {activeVariant.compare_at_price && (
-          <span className="line-through ml-2 text-muted-foreground/40 font-medium">
+        {t("AED")} {activeVariant?.price ?? productDetails.price_from}
+        {activeVariant &&
+          discountPercent(activeVariant.price, activeVariant.compare_at_price) >
+            0 && (
+          <span className="line-through ms-2 text-muted-foreground/40 font-medium">
             {t("AED")} {activeVariant.compare_at_price}
           </span>
         )}
       </p>
 
-      <div className="space-y-3">
-        <h3 className="text-base text-foreground/70 font-semibold">
-          {t("BouquetComposition")}
-        </h3>
-        <div className="space-y-1.5">
-          {activeVariant.contains.map((item) => (
-            <div className="flex items-center" key={item.name}>
-              <span className="text-foreground text-sm">✓ {item.name}</span>
-              <span className="text-sm text-muted-foreground ms-1">
-                ({item.qty}) {t("Stems")}
-              </span>
-            </div>
-          ))}
+      {activeVariant?.contains?.length ? (
+        <div className="space-y-3">
+          <h3 className="text-base text-foreground/70 font-semibold">
+            {t("BouquetComposition")}
+          </h3>
+          <div className="space-y-1.5">
+            {activeVariant.contains.map((item) => (
+              <div className="flex items-center" key={item.name}>
+                <span className="text-foreground text-sm">✓ {item.name}</span>
+                <span className="text-sm text-muted-foreground ms-1">
+                  ({item.qty}) {t("Stems")}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <div className="space-y-3">
         <p className="font-semibold text-foreground mb-3">{t("Size")}</p>
@@ -88,17 +102,17 @@ export default function ProductVariants({
           {productDetails.variants.map((variant) => (
             <Button
               variant="outline"
-              aria-label="Product images carousel"
-              key={variant.size}
+              aria-pressed={variant.id === activeVariant?.id}
+              key={variant.id}
               onClick={() => {
-                setActiveVariant(variant);
+                setActiveVariantId(variant.id);
                 setQuantity(1);
               }}
               className={cn(
                 `rounded-full font-bold w-14 h-14 border-2 border-muted cursor-pointer hover:bg-transparent hover:border-primary`,
                 {
                   "bg-primary hover:bg-primary text-white border-primary hover:text-white":
-                    variant.size === activeVariant.size,
+                    variant.id === activeVariant?.id,
                 },
               )}
             >
@@ -108,7 +122,7 @@ export default function ProductVariants({
         </div>
       </div>
 
-      {!activeVariant.in_stock ? (
+      {!activeVariant?.in_stock ? (
         <p className="text-red-400 bg-red-100 py-2 rounded-lg text-sm underline text-center font-semibold">
           {t("OutOfStock")}
         </p>
@@ -120,6 +134,7 @@ export default function ProductVariants({
             </p>
             <Textarea
               className="h-40 border-border"
+              aria-label={t("PersonalMessage")}
               placeholder={t("PersonalMessagePlaceholder")}
               value={messageText}
               onChange={(e) => setMessageText(e.target.value)}
@@ -128,13 +143,13 @@ export default function ProductVariants({
 
           <Card className="bg-secondary/10 border-l-4 border-secondary rounded-lg p-3">
             <CardContent className="flex items-center gap-4 p-0">
-              <Van className="size-6 text-secondary" />
+              <Van className="size-6 shrink-0 text-secondary" />
               <div>
                 <p className="font-semibold text-base text-foreground">
                   {t("EstimatedDelivery")}
                 </p>
                 <p className="text-sm text-foreground/60 mt-1">
-                  {t("ShippingMethod1")}
+                  {deliveryText || t("ShippingMethod1")}
                 </p>
               </div>
             </CardContent>
@@ -148,7 +163,9 @@ export default function ProductVariants({
                 size="icon"
                 disabled={quantity === 1}
                 onClick={() => updateQuantity(quantity - 1)}
-                aria-label="Decrease quantity"
+                aria-label={t("DecreaseQuantity", {
+                  name: productDetails.name,
+                })}
                 className="h-full w-10 shrink-0 rounded-none text-primary hover:bg-primary/10 hover:text-primary disabled:opacity-30"
               >
                 <Minus className="size-4" />
@@ -159,7 +176,7 @@ export default function ProductVariants({
                 value={quantity}
                 readOnly
                 inputMode="numeric"
-                aria-label="Quantity"
+                aria-label={t("Quantity")}
                 className="h-full w-11 rounded-none border-0 bg-transparent px-0 text-center text-sm font-semibold shadow-none focus-visible:ring-0"
               />
 
@@ -175,7 +192,9 @@ export default function ProductVariants({
 
                   updateQuantity(quantity + 1);
                 }}
-                aria-label="Increase quantity"
+                aria-label={t("IncreaseQuantity", {
+                  name: productDetails.name,
+                })}
                 className="h-full w-10 shrink-0 rounded-none text-primary hover:bg-primary/10 hover:text-primary"
               >
                 <Plus className="size-4" />

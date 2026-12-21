@@ -19,11 +19,13 @@ export default function GoBackBtn() {
       onClick={() => {
         if (isOrderDetails) {
           router.push(`/account/orders`);
+        } else if (window.history.length <= 1) {
+          // Opened directly (shared link, new tab): there is nothing to go back to.
+          router.push("/shop");
         } else {
           router.back();
         }
       }}
-      aria-label="Go back"
     >
       {locale === "en" ? (
         <ArrowLeft className="size-5" />

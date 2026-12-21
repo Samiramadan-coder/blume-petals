@@ -9,7 +9,7 @@ import { heroContainerVariants, heroItemVariants } from "@/lib/motion";
 export default async function Hero({
   section,
 }: {
-  section: AboutPageSections["hero"];
+  section?: AboutPageSections["hero"] | null;
 }) {
   const t = await getTranslations("AboutHero");
   const locale = await getLocale();
@@ -17,7 +17,7 @@ export default async function Hero({
   return (
     <section className="relative isolate flex min-h-[80svh] items-center justify-center overflow-hidden">
       <Image
-        src="/images/about/hero/rose.webp"
+        src={section?.image || "/images/about/hero/rose.webp"}
         alt=""
         fill
         preload
@@ -42,14 +42,14 @@ export default async function Hero({
             },
           )}
         >
-          {section.title ?? t("Title")}
+          {section?.title ?? t("Title")}
         </h1>
 
         <motion.p
           variants={heroItemVariants}
           className="max-w-156 text-pretty text-center text-base leading-relaxed text-foreground/65 md:text-lg"
         >
-          {section.subtitle ?? t("Description")}
+          {section?.subtitle ?? t("Description")}
         </motion.p>
       </motion.div>
     </section>

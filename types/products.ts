@@ -16,7 +16,8 @@ type Variant = {
   available_stock: number;
   min_stems: number;
   max_stems: number;
-  contains: { name: string; qty: number }[];
+  // The API omits this (rather than sending []) for any variant that is not a bouquet.
+  contains?: { name: string; qty: number }[];
 };
 
 export type Product = {
@@ -44,6 +45,9 @@ export type Product = {
 };
 
 export type ProductDetails = Product & {
+  sku: string;
+  meta_title: string | null;
+  meta_description: string | null;
   images: {
     alt: string;
     id: number;
@@ -57,11 +61,11 @@ export type ProductDetails = Product & {
   variants: Variant[];
   similar: Product[];
   reviews: {
-    comment: string;
+    comment: string | null;
     created_at: string;
     id: number;
     rating: number;
-    user: string;
+    user: string | null;
   }[];
 };
 
@@ -99,7 +103,7 @@ export type Coupon = {
 
 export const couponSchema = (t: T) =>
   z.object({
-    coupon_code: z.string().min(1, t("CouponCodeRequired")),
+    coupon_code: z.string().trim().min(1, t("CouponCodeRequired")),
   });
 
 export type CouponFormValues = z.infer<ReturnType<typeof couponSchema>>;

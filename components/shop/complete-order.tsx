@@ -8,6 +8,8 @@ import { Link } from "@/i18n/navigation";
 import { Truck, Store } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCart } from "@/providers/cart-provider";
+import { PickupLocation } from "@/types/products";
+import { Address, Country } from "@/types/account";
 import NoDataFounded from "../reusable/no-data-founded";
 import AddresssPreview from "./complete-order/address-preview";
 import OrderFinalDetails from "./complete-order/order-final-details";
@@ -15,42 +17,89 @@ import PickupLocationsPreview from "./complete-order/pickup-location-preview";
 
 const formatMoney = (value: number) => value.toFixed(2);
 
+export type RejectedCoupon = {
+  code: string;
+  checked: boolean;
+  reason?: string;
+};
+
 export default function CompleteOrder({
-  couponCode,
-  discount: couponDiscount,
+  addresses,
+  countries,
+  pickupLocations,
+  coupon: validatedCoupon,
+  rejectedCoupon: refusedCoupon,
 }: {
-  couponCode: string | null;
-  discount: number;
+  addresses: Address[];
+  countries: Country[];
+  pickupLocations: PickupLocation[];
+  // Priced by the API for this cart; never taken from the URL.
+  coupon: { code: string; discount: number } | null;
+  rejectedCoupon: RejectedCoupon | null;
 }) {
   const cart = useCart();
-  const { addresses, pickupLocations, countries } = cart;
   const locale = useLocale();
   const t = useTranslations("Shop");
   // The cart is emptied as soon as the order is created, while this page is
   // still showing (waiting for the payment redirect). Keep what was ordered
   // so the summary doesn't collapse to zero in that window.
-  const [{ items, summary }] = useState({
+  // The coupon is frozen with it: once the cart is empty the page re-renders
+  // and the code would no longer validate.
+  const latest = {
     items: cart.items,
     summary: cart.summary,
-  });
+    coupon: validatedCoupon,
+    rejectedCoupon: refusedCoupon,
+  };
+  const [shown, setShown] = useState(latest);
+  const [orderPlaced, setOrderPlaced] = useState(false);
+
+  // Until then, follow the cart: it can change in another tab, and the order
+  // is made from the cart as it is, not as this page first saw it.
+  if (
+    !orderPlaced &&
+    latest.items.length > 0 &&
+    (latest.items !== shown.items ||
+      latest.summary !== shown.summary ||
+      latest.coupon !== shown.coupon ||
+      latest.rejectedCoupon !== shown.rejectedCoupon)
+  ) {
+    setShown(latest);
+  }
+
+  const { items, summary, coupon, rejectedCoupon } = shown;
   const [notes, setNotes] = useState("");
   const [deliveryMethod, setDeliveryMethod] = useState<"delivery" | "pickup">(
     "delivery",
   );
   const [selectedAddressId, setSelectedAddress] = useState<string | undefined>(
-    addresses[0]?.id.toString(),
+    undefined,
   );
-  const [selectedPickupLocation, setSelectedPickupLocation] = useState<
+  const [selectedPickupLocationId, setSelectedPickupLocation] = useState<
     string | null
-  >(pickupLocations[0]?.id.toString() || null);
+  >(null);
 
-  // Falls back to the first address when nothing valid is selected, e.g. when
-  // the first address was just added from this page.
-  const selectedAddress = addresses.some(
-    (a) => a.id.toString() === selectedAddressId,
-  )
-    ? selectedAddressId
-    : addresses[0]?.id.toString();
+  // An address added from this page is the one the customer wants to use.
+  const [knownAddresses, setKnownAddresses] = useState(addresses);
+  if (addresses !== knownAddresses) {
+    const added = addresses.find(
+      (address) => !knownAddresses.some((known) => known.id === address.id),
+    );
+
+    setKnownAddresses(addresses);
+    if (added) setSelectedAddress(added.id.toString());
+  }
+
+  // Nothing (valid) selected yet: the default address, else the first one.
+  const selectedAddress = (
+    addresses.find((a) => a.id.toString() === selectedAddressId) ??
+    addresses.find((a) => a.is_default) ??
+    addresses[0]
+  )?.id.toString();
+  const selectedPickupLocation = (
+    pickupLocations.find((p) => p.id.toString() === selectedPickupLocationId) ??
+    pickupLocations[0]
+  )?.id.toString();
 
   // Delivery fee calculation based on selected address and delivery method
   // If the delivery method is "pickup", the delivery fee is 0. Otherwise,
@@ -62,12 +111,12 @@ export default function CompleteOrder({
       (a) => a.id.toString() === selectedAddress,
     );
 
-    return selectedAddressObj ? +selectedAddressObj?.city.delivery_fee : 0;
+    return Number(selectedAddressObj?.city?.delivery_fee) || 0;
   }, [addresses, deliveryMethod, selectedAddress]);
 
   const total = summary ? +summary.total : 0;
-  // The discount arrives through the URL, so keep it within the cart total.
-  const discount = Math.min(Math.max(couponDiscount, 0), total);
+  // The API already caps the discount; clamp anyway so the total can't go negative.
+  const discount = coupon ? Math.min(Math.max(coupon.discount, 0), total) : 0;
 
   // Final total calculation
   // The final total is calculated by subtracting the discount from the total and adding the delivery fee.
@@ -111,7 +160,8 @@ export default function CompleteOrder({
       </h1>
 
       <div className="grid grid-cols-1 md:grid-cols-[1.2fr_0.8fr] gap-10">
-        <div>
+        {/* Once the order exists its details are final: only paying is left. */}
+        <fieldset disabled={orderPlaced} className="min-w-0">
           <div
             role="group"
             aria-labelledby="delivery-method-heading"
@@ -173,7 +223,7 @@ export default function CompleteOrder({
             {deliveryMethod === "pickup" && (
               <PickupLocationsPreview
                 pickupLocations={pickupLocations}
-                selectedPickupLocation={selectedPickupLocation}
+                selectedPickupLocation={selectedPickupLocation ?? null}
                 setSelectedPickupLocation={setSelectedPickupLocation}
               />
             )}
@@ -194,7 +244,7 @@ export default function CompleteOrder({
               />
             </div>
           </div>
-        </div>
+        </fieldset>
 
         <OrderFinalDetails
           items={items}
@@ -204,9 +254,11 @@ export default function CompleteOrder({
           finalTotal={formatMoney(finalTotal)}
           deliveryMethod={deliveryMethod}
           showButton={showButton}
-          couponCode={couponCode}
+          couponCode={coupon?.code ?? null}
+          rejectedCoupon={rejectedCoupon}
           addressId={selectedAddress ?? null}
-          pickupLocationId={selectedPickupLocation}
+          pickupLocationId={selectedPickupLocation ?? null}
+          onOrderPlaced={() => setOrderPlaced(true)}
           note={notes}
         />
       </div>

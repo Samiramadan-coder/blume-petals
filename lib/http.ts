@@ -1,9 +1,15 @@
 import { redirect } from "next/navigation";
+import { clientIpHeaders } from "@/lib/client-ip";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 interface RequestConfig extends Omit<RequestInit, "method" | "body"> {
   params?: Record<string, string | number | boolean>;
+  /**
+   * Server only: send nothing that identifies the visitor (token, IP, locale
+   * cookie), so the response can be cached for everyone. See lib/public-api.ts.
+   */
+  anonymous?: boolean;
 }
 
 interface HttpResponse<T = unknown> {
@@ -97,7 +103,12 @@ function createHttp(baseURL: string) {
     body?: unknown,
     config: RequestConfig = {},
   ): Promise<HttpResponse<T>> {
-    const { params, headers: extraHeaders, ...restConfig } = config;
+    const {
+      params,
+      headers: extraHeaders,
+      anonymous = false,
+      ...restConfig
+    } = config;
 
     const isServer = typeof window === "undefined";
 
@@ -122,17 +133,25 @@ function createHttp(baseURL: string) {
       });
     }
 
-    if (isServer) {
-      const { cookies } = await import("next/headers");
+    if (isServer && !anonymous) {
+      const { cookies, headers: incomingHeaders } =
+        await import("next/headers");
       const cookieStore = await cookies();
+
+      Object.entries(clientIpHeaders(await incomingHeaders())).forEach(
+        ([key, value]) => headers.set(key, value),
+      );
 
       const token = cookieStore.get("token")?.value;
       headers.set("Authorization", token ? `Bearer ${token}` : "");
 
-      const language = cookieStore.get("NEXT_LOCALE")?.value;
-      if (language) {
-        headers.set("Accept-Language", language);
-      }
+      // next-intl only sets the cookie when the page's language differs from the
+      // browser's, so a first visit often has none: use the page's language.
+      const { getLocale } = await import("next-intl/server");
+      headers.set(
+        "Accept-Language",
+        cookieStore.get("NEXT_LOCALE")?.value ?? (await getLocale()),
+      );
     }
 
     let requestBody: BodyInit | undefined;

@@ -13,15 +13,14 @@ import {
 } from "@/components/ui/input-otp";
 
 import { toast } from "sonner";
-import { saveToken } from "@/lib/actions";
+import { OtpVerifyEndpoint, verifyOtp } from "@/lib/auth-actions";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import AuthSubmitBtn from "./auth-submit-btn";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { FieldError } from "@/components/ui/field";
-import { http, ValidationError } from "@/lib/http";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LoginResponse, OTPForm, otpSchema } from "@/types/auth";
+import { OTPForm, otpSchema } from "@/types/auth";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -33,7 +32,7 @@ export function OTPDialog({
   extraData,
   loadingResendOTP = false,
 }: {
-  endPoint: string;
+  endPoint: OtpVerifyEndpoint;
   subtitle: string;
   resendOTP?: () => void;
   extraData?: Record<string, string>;
@@ -56,27 +55,25 @@ export function OTPDialog({
   });
 
   const onSubmit: SubmitHandler<OTPForm> = async (data) => {
-    try {
-      const { data: response } = await http.post<LoginResponse>(endPoint, {
-        ...data,
-        ...extraData,
-      });
-      await saveToken(response.data.token);
+    const result = await verifyOtp(endPoint, { ...data, ...extraData }).catch(
+      () => ({ success: false as const, errors: undefined }),
+    );
+
+    if (result.success) {
       toast.success(tFields("Messages.SignInSuccess"));
       router.push("/");
-    } catch (err) {
-      if (err instanceof ValidationError) {
-        Object.entries(err.errors).forEach(([field, messages]) => {
-          toast.error(messages[0]);
-          setError(field as keyof OTPForm, {
-            type: "server",
-            message: messages[0],
-          });
-        });
-      } else {
-        toast.error(tFields("Errors.InvalidOTP"));
-      }
+      return;
     }
+
+    if (result.errors && Object.keys(result.errors).length > 0) {
+      Object.entries(result.errors).forEach(([field, message]) => {
+        toast.error(message);
+        setError(field as keyof OTPForm, { type: "server", message });
+      });
+      return;
+    }
+
+    toast.error(tFields("Errors.InvalidOTP"));
   };
 
   return (

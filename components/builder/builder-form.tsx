@@ -264,7 +264,6 @@ export default function BuilderForm({
             getValues={getValues}
             setValue={setValue}
             image={image}
-            flowers={flowers}
           />
         )}
       </div>

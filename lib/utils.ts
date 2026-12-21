@@ -98,3 +98,35 @@ export const formatDate = (date: string | Date) =>
     month: "short",
     year: "numeric",
   });
+
+/** Discount from `compareAtPrice` to `price` in whole percent, 0 if none. */
+export function discountPercent(price: string, compareAtPrice: string | null) {
+  const before = Number(compareAtPrice);
+  const now = Number(price);
+
+  return before > now ? Math.round(((before - now) / before) * 100) : 0;
+}
+
+/** Plain text of an HTML fragment written in the admin's text editor. */
+export function htmlToText(html: string | null | undefined) {
+  return (html ?? "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * First name of a customer, for pages anyone can open. Empty when the API has
+ * the customer's email or phone number in place of a name.
+ */
+export function publicName(name: string | null | undefined) {
+  const trimmed = name?.trim() ?? "";
+
+  return /@|\d[\d\s-]{4,}/.test(trimmed) ? "" : trimmed.split(/\s+/)[0];
+}
