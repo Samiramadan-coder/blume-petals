@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { PHONE_PREFIX_LABEL, toInternationalPhone } from "@/lib/phone";
 import { useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Dialog } from "@/components/ui/dialog";
@@ -35,7 +36,7 @@ export default function RegisterWithPhone() {
   const onSubmit: SubmitHandler<RegisterFormWithPhone> = async (data) => {
     const handeledData = {
       ...data,
-      phone: "+20" + data.phone,
+      phone: toInternationalPhone(data.phone),
     };
 
     const result = await generateRegisterOtp(handeledData);
@@ -74,7 +75,7 @@ export default function RegisterWithPhone() {
           label={tFields("Labels.Phone")}
           placeholder={tFields("Placeholders.Phone")}
           required
-          prefix="AE +20"
+          prefix={PHONE_PREFIX_LABEL}
         />
 
         <p className="text-xs text-foreground/60 text-center">
@@ -100,7 +101,7 @@ export default function RegisterWithPhone() {
             endPoint="/api/v1/auth/otp/verify"
             subtitle={t("OtpSentToPhone")}
             extraData={{
-              phone: "+20" + phone,
+              phone: toInternationalPhone(phone),
               device_name: "web",
               purpose: "login",
             }}

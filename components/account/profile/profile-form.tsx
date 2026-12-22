@@ -40,6 +40,11 @@ import { Account, accountSchema, OTPForm, otpSchema } from "@/types/account";
 import { Field, FieldContent, FieldError, FieldLabel } from "../../ui/field";
 import { useForm, SubmitHandler, Controller, useWatch } from "react-hook-form";
 import { UserResponse } from "@/components/reusable/app-header";
+import {
+  PHONE_PREFIX_LABEL,
+  toInternationalPhone,
+  toLocalPhone,
+} from "@/lib/phone";
 
 export default function ProfileForm({
   user,
@@ -58,7 +63,7 @@ export default function ProfileForm({
   const [openOTP, setOpenOTP] = useState(false);
   // Must match the form's default (`""` when the user has no phone), otherwise
   // every save is treated as a phone change and asks for an OTP.
-  const [oldPhone, setOldPhone] = useState(user.phone?.split("+20")[1] || "");
+  const [oldPhone, setOldPhone] = useState(toLocalPhone(user.phone));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
@@ -81,7 +86,7 @@ export default function ProfileForm({
     defaultValues: {
       name: user.name,
       email: user.email,
-      phone: user.phone?.split("+20")[1] || "",
+      phone: toLocalPhone(user.phone),
       photo_url: user?.photo_url || "",
       locale: locale,
     },
@@ -90,7 +95,7 @@ export default function ProfileForm({
   const onSubmit: SubmitHandler<Account> = async (data) => {
     try {
       if (data.phone !== oldPhone) {
-        const result = await getOTPPhoneChange("+20" + data.phone);
+        const result = await getOTPPhoneChange(toInternationalPhone(data.phone));
 
         if (result.success) {
           setOpenOTP(true);
@@ -103,7 +108,10 @@ export default function ProfileForm({
           return;
         }
       } else {
-        const result = await updateProfile(data);
+        const result = await updateProfile({
+          ...data,
+          phone: data.phone ? toInternationalPhone(data.phone) : data.phone,
+        });
 
         if (result.success) {
           toast.success(t("UpdatedSuccessfully"));
@@ -196,7 +204,7 @@ export default function ProfileForm({
               inputClassName="disabled:bg-primary/30 disabled:opacity-100"
               label={tFields("Labels.Phone")}
               disabled={!isEditMode}
-              prefix={isEditMode ? "AE +20" : undefined}
+              prefix={isEditMode ? PHONE_PREFIX_LABEL : undefined}
             />
 
             <Separator />
@@ -335,7 +343,10 @@ function OTPVerificationDialog({
   });
 
   const onSubmit: SubmitHandler<OTPForm> = async (data) => {
-    const result = await postOTPPhoneChange(data);
+    const result = await postOTPPhoneChange({
+      ...data,
+      phone: toInternationalPhone(data.phone),
+    });
 
     if (result.success) {
       onResubmit();

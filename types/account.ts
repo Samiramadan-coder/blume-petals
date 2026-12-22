@@ -1,5 +1,6 @@
 import { T } from "@/constants/shared";
 import z from "zod";
+import { isValidLocalPhone } from "@/lib/phone";
 
 const imageSchema = z.union([z.string(), z.instanceof(File)]);
 
@@ -18,8 +19,13 @@ export const accountSchema = (t: T) =>
       .email(t("Errors.EmailIsInvalid"))
       .optional()
       .or(z.literal("")),
-    phone: z.string().trim(),
-    // .regex(/^5[024568]\d{7}$/, t("Errors.PhoneIsInvalid")),
+    phone: z
+      .string()
+      .trim()
+      .refine(
+        (phone) => phone === "" || isValidLocalPhone(phone),
+        t("Errors.PhoneIsInvalid"),
+      ),
     photo_url: imageSchema.optional(),
     locale: z.string(),
   });
@@ -29,7 +35,7 @@ export const otpSchema = (t: T) =>
     phone: z
       .string()
       .trim()
-      .regex(/^5[024568]\d{7}$/, t("Errors.PhoneIsInvalid")),
+      .refine(isValidLocalPhone, t("Errors.PhoneIsInvalid")),
     code: z
       .string()
       .trim()

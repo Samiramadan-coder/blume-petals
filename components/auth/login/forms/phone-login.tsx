@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { PHONE_PREFIX_LABEL, toInternationalPhone } from "@/lib/phone";
 import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Dialog } from "@/components/ui/dialog";
@@ -38,7 +39,7 @@ export default function PhoneLogin() {
   const onSubmit: SubmitHandler<PhoneLoginForm> = async (data) => {
     const handeledData = {
       ...data,
-      phone: "+20" + data.phone,
+      phone: toInternationalPhone(data.phone),
     };
 
     const result = await generateRegisterOtp(handeledData);
@@ -77,7 +78,7 @@ export default function PhoneLogin() {
           errors={errors}
           label={tFields("Labels.Phone")}
           placeholder={tFields("Placeholders.Phone")}
-          prefix="AE +20"
+          prefix={PHONE_PREFIX_LABEL}
           required
         />
 
@@ -90,7 +91,7 @@ export default function PhoneLogin() {
             endPoint="/api/v1/auth/otp/verify"
             subtitle={t("OtpSentToPhone")}
             extraData={{
-              phone: "+20" + phone,
+              phone: toInternationalPhone(phone),
               device_name: "web",
               purpose: "login",
             }}
